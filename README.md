@@ -71,12 +71,12 @@ from tracelens_sdk import TraceLens
 
 lens = TraceLens(
     endpoint="http://localhost:8080",
-    api_key=os.environ["TRACELENS_API_KEY"],   # Settings > API keys
+    api_key=os.environ["TRACELENS_API_KEY"],  # Settings > API keys
     service="payments",
     depends_on=["bank-gateway"],
 )
-lens.instrument(app)      # A FastAPI or Starlette application
-lens.capture_logging()    # Standard library logging
+lens.instrument(app)  # A FastAPI or Starlette application
+lens.capture_logging()  # Standard library logging
 ```
 
 Or send JSON from any language:

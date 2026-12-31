@@ -127,7 +127,8 @@ export function TimeChart({ points, lines, format, label, area, height = 168, ma
               axisLine={false}
               tickLine={false}
               tickCount={4}
-              domain={[0, 'auto']}
+              // A line that stays at zero needs a scale too. 10% or 1 unit is small enough to read.
+              domain={[0, (max: number) => (max > 0 ? max : area && label === 'Error rate' ? 0.1 : 1)]}
             />
             {merge(marks, first, last).map(([start, end]) => (
               <ReferenceArea key={start} x1={start} x2={end} fill="#f87171" fillOpacity={0.12} stroke="#f87171" strokeOpacity={0.4} />

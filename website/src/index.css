@@ -1,0 +1,190 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-page: #090b10;
+  --color-second: #10141d;
+  --color-panel: #151a24;
+  --color-line: #252c3a;
+  --color-edge: #6b7689;
+  --color-ink: #f5f7fc;
+  --color-soft: #9aa4b5;
+  --color-accent: #537bff;
+  --color-link: #8aa5ff;
+  --color-ai: #a78bfa;
+  --color-bad: #f87171;
+  --color-good: #34d399;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Geist Variable', 'Inter Variable', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --breakpoint-xs: 26rem;
+}
+
+:root {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+summary {
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.wrap {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+/* The hero signal: one six-second pass, then it stays still. */
+.trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 3.2s 0.3s cubic-bezier(0.4, 0, 0.3, 1) forwards;
+}
+.later {
+  opacity: 0;
+  animation: show 0.6s ease-out forwards;
+}
+.drift {
+  animation: drift 6s linear both;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-26px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Documentation, rendered from the Markdown in /docs. */
+.prose {
+  max-width: 46rem;
+}
+.prose h1 {
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.25rem;
+}
+.prose h2 {
+  font-size: 1.5rem;
+  margin: 2.75rem 0 0.75rem;
+}
+.prose h3 {
+  font-size: 1.125rem;
+  margin: 1.75rem 0 0.5rem;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose pre,
+.prose .table {
+  margin: 0.9rem 0;
+}
+.prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.prose li {
+  margin: 0.3rem 0;
+}
+.prose a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--color-panel);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  overflow-wrap: break-word;
+}
+.prose pre {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  padding: 1rem;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+  overflow-wrap: normal;
+}
+.prose .table {
+  overflow-x: auto;
+}
+.prose table {
+  width: 100%;
+  font-size: 0.9rem;
+  border-collapse: collapse;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.9rem 0.55rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.prose th {
+  color: var(--color-soft);
+  font-weight: 500;
+}
+.prose img {
+  max-width: 100%;
+}

@@ -1,0 +1,5 @@
+[extend]
+useDefault = true
+[allowlist]
+description = "Invented values that test the redaction"
+paths = ['''tests/backend/test_utils\.py''']

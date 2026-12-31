@@ -13,7 +13,7 @@ TraceLens collects logs and metrics from your services, notices when one leaves 
 
 > **Early release.** Tested with a simulated shop, not with real production traffic. All screenshots show simulated telemetry. See [known limitations](#known-limitations).
 
-[Quick start](#quick-start) · [Demo video](#demonstration) · [Architecture](docs/architecture/README.md) · [API](docs/api/README.md) · [Contributing](CONTRIBUTING.md)
+[Website](https://shyamgit11.github.io/TRACELENS/) · [Quick start](#quick-start) · [Demo video](#demonstration) · [Architecture](docs/architecture/README.md) · [API](docs/api/README.md) · [Contributing](CONTRIBUTING.md)
 
 ## Why TraceLens?
 

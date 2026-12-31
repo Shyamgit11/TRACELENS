@@ -1,0 +1,12 @@
+name: Documentation
+description: Something is missing, wrong or unclear
+labels: [documentation]
+body:
+  - type: input
+    id: where
+    attributes: { label: Which page? }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What is missing or unclear? }
+    validations: { required: true }

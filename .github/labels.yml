@@ -1,0 +1,6 @@
+- { name: good first issue, color: "7057ff", description: Small and well described }
+- { name: help wanted, color: "008672", description: Open to anyone }
+- { name: bug, color: "d73a4a", description: Something does not work as described }
+- { name: enhancement, color: "a2eeef", description: New or better behaviour }
+- { name: documentation, color: "0075ca", description: Guides and reference }
+- { name: security, color: "b60205", description: "Hardening. Report vulnerabilities privately." }

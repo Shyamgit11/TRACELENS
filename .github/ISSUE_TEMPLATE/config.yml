@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question
+    url: https://github.com/Shyamgit11/tracelens/discussions
+    about: Ask for help with setup and use
+  - name: Vulnerability
+    url: https://github.com/Shyamgit11/tracelens/security/advisories/new
+    about: Report it privately

@@ -3,8 +3,8 @@
 You need Docker with Compose, about 4 GB of free memory, and Git.
 
 ```bash
-git clone https://github.com/Shyamgit11/tracelens.git
-cd tracelens
+git clone https://github.com/Shyamgit11/TRACELENS.git
+cd TRACELENS
 scripts/setup-env.sh
 docker compose --profile demo up --build
 ```

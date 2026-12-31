@@ -3,7 +3,7 @@
 <p align="center"><b>Open-source observability that shows the evidence behind every diagnosis.</b></p>
 
 <p align="center">
-  <a href="https://github.com/Shyamgit11/tracelens/actions/workflows/ci.yml"><img src="https://github.com/Shyamgit11/tracelens/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  <a href="https://github.com/Shyamgit11/TRACELENS/actions/workflows/ci.yml"><img src="https://github.com/Shyamgit11/TRACELENS/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-537bff" alt="MIT licence" /></a>
 </p>
 
@@ -46,8 +46,8 @@ From a real run of the included simulator, with refused database connections in 
 You need Docker with Compose and about 4 GB of free memory.
 
 ```bash
-git clone https://github.com/Shyamgit11/tracelens.git
-cd tracelens
+git clone https://github.com/Shyamgit11/TRACELENS.git
+cd TRACELENS
 scripts/setup-env.sh                              # Creates .env with random secrets
 docker compose --profile demo up --build
 ```
@@ -164,7 +164,7 @@ The [demo video](website/public/media/demo.mp4) follows one simulated failure th
 
 **Requested by the community**
 
-Nothing yet. Suggest something in [Discussions](https://github.com/Shyamgit11/tracelens/discussions).
+Nothing yet. Suggest something in [Discussions](https://github.com/Shyamgit11/TRACELENS/discussions).
 
 ## Known limitations
 

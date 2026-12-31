@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Question
-    url: https://github.com/Shyamgit11/tracelens/discussions
+    url: https://github.com/Shyamgit11/TRACELENS/discussions
     about: Ask for help with setup and use
   - name: Vulnerability
-    url: https://github.com/Shyamgit11/tracelens/security/advisories/new
+    url: https://github.com/Shyamgit11/TRACELENS/security/advisories/new
     about: Report it privately

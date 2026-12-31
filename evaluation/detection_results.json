@@ -1,0 +1,57 @@
+{
+  "data": "synthetic",
+  "seed": 11,
+  "trials_per_failure_type": 25,
+  "trials_without_failure": 75,
+  "monitored_hours": 125.0,
+  "detectors": {
+    "z-score, confirmed after 20 s": {
+      "recall": 0.869,
+      "precision": 0.528,
+      "false_incidents": 136,
+      "false_incidents_per_service_day": 26.11,
+      "median_delay_seconds": 40.0,
+      "recall_by_type": {
+        "latency": 1.0,
+        "errors": 1.0,
+        "traffic_up": 0.96,
+        "traffic_down": 0.6,
+        "cpu": 0.92,
+        "memory": 1.0,
+        "combined_mild": 0.6
+      }
+    },
+    "z-score, confirmed after 70 s": {
+      "recall": 0.817,
+      "precision": 0.966,
+      "false_incidents": 5,
+      "false_incidents_per_service_day": 0.96,
+      "median_delay_seconds": 90,
+      "recall_by_type": {
+        "latency": 1.0,
+        "errors": 1.0,
+        "traffic_up": 0.92,
+        "traffic_down": 0.48,
+        "cpu": 0.92,
+        "memory": 1.0,
+        "combined_mild": 0.4
+      }
+    },
+    "z-score + Isolation Forest, confirmed after 70 s (in use)": {
+      "recall": 0.823,
+      "precision": 0.966,
+      "false_incidents": 5,
+      "false_incidents_per_service_day": 0.96,
+      "median_delay_seconds": 90.0,
+      "recall_by_type": {
+        "latency": 1.0,
+        "errors": 1.0,
+        "traffic_up": 0.92,
+        "traffic_down": 0.48,
+        "cpu": 0.92,
+        "memory": 1.0,
+        "combined_mild": 0.44
+      }
+    }
+  }
+}

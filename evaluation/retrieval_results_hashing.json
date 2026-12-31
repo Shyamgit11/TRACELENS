@@ -1,0 +1,14 @@
+{
+  "embedder": "hashing-v1",
+  "past_incidents": 10,
+  "shared_wording": {
+    "queries": 10,
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0
+  },
+  "paraphrased": {
+    "queries": 10,
+    "recall_at_1": 0.1,
+    "recall_at_3": 0.5
+  }
+}

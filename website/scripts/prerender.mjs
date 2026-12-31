@@ -87,6 +87,8 @@ async function write(path, page, title, description, props = {}, canonical = pat
     `<meta property="og:description" content="${escape(description)}" />`,
     '<meta property="og:type" content="website" />',
     '<meta name="twitter:card" content="summary_large_image" />',
+    // Proves to Google Search Console who owns the site. It is public by design.
+    page === 'home' && '<meta name="google-site-verification" content="_ZMvCr_uh6fIdQBUBUBQGSF7I_pj5eVjhqp8Q_AGrK8" />',
     page === 'missing' && '<meta name="robots" content="noindex" />',
     // Absolute addresses are needed here, so these appear only when SITE_URL is set.
     url && `<link rel="canonical" href="${url}" />`,

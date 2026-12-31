@@ -19,6 +19,11 @@ os.environ["TRACELENS_REDIS_URL"] = os.environ.get(
 )
 os.environ["TRACELENS_RATE_LIMIT_AUTH_PER_MINUTE"] = "10000"
 
+from app.core.config import Settings
+
+# A developer's own .env must not change what is tested.
+Settings.model_config["env_file"] = None
+
 import pytest
 from alembic import command
 from alembic.config import Config

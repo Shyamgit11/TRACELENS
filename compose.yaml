@@ -1,0 +1,136 @@
+# docker compose up --build                      TraceLens on http://localhost:8080
+# docker compose --profile demo up --build       plus the sample shop (simulated telemetry)
+# docker compose --profile monitoring up         plus Prometheus on http://localhost:9090
+name: tracelens
+
+x-backend: &backend
+  build: { context: ., dockerfile: infrastructure/docker/backend.Dockerfile }
+  image: tracelens-backend
+  environment: &backend-env
+    TRACELENS_ENVIRONMENT: ${TRACELENS_ENVIRONMENT:-development}
+    TRACELENS_DATABASE_URL: postgresql+psycopg://tracelens:${POSTGRES_PASSWORD:?run scripts/setup-env.sh first}@db:5432/tracelens
+    TRACELENS_REDIS_URL: redis://redis:6379/0
+    TRACELENS_JWT_SECRET: ${TRACELENS_JWT_SECRET:?run scripts/setup-env.sh first}
+    TRACELENS_COOKIE_SECURE: ${TRACELENS_COOKIE_SECURE:-false}
+    TRACELENS_ALLOW_REGISTRATION: ${TRACELENS_ALLOW_REGISTRATION:-true}
+    TRACELENS_LLM_PROVIDER: ${TRACELENS_LLM_PROVIDER:-none}
+    TRACELENS_LLM_MODEL: ${TRACELENS_LLM_MODEL:-claude-sonnet-5-6}
+    TRACELENS_LLM_API_KEY: ${TRACELENS_LLM_API_KEY:-}
+    TRACELENS_LLM_BASE_URL: ${TRACELENS_LLM_BASE_URL:-}
+    TRACELENS_INVESTIGATION_DAILY_LIMIT: ${TRACELENS_INVESTIGATION_DAILY_LIMIT:-50}
+  restart: unless-stopped
+  depends_on: &backend-needs
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+
+x-shop: &shop
+  build: { context: ., dockerfile: infrastructure/docker/shop.Dockerfile }
+  image: tracelens-shop
+  profiles: [demo]
+  volumes: ["demo-key:/demo:ro"]
+  depends_on:
+    seed: { condition: service_completed_successfully }
+    api: { condition: service_healthy }
+
+x-shop-env: &shop-env
+  TRACELENS_ENDPOINT: http://api:8000
+  TRACELENS_API_KEY_FILE: /demo/key
+  SHOP_CONTROL_TOKEN: ${SHOP_CONTROL_TOKEN:-local-demo-only}
+  ORDERS_URL: http://orders:8000
+  PAYMENTS_URL: http://payments:8000
+  INVENTORY_URL: http://inventory:8000
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: tracelens
+      POSTGRES_DB: tracelens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/setup-env.sh first}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracelens"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--protected-mode", "no", "--save", "", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health/ready')"]
+      interval: 10s
+      start_period: 20s
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--concurrency", "2"]
+
+  beat:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--schedule", "/tmp/beat"]
+
+  web:
+    build: { context: ., dockerfile: infrastructure/docker/frontend.Dockerfile }
+    image: tracelens-web
+    ports: ["${TRACELENS_BIND:-127.0.0.1}:${TRACELENS_PORT:-8080}:8080"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  # --- Sample shop: SIMULATED telemetry for demonstrations ---
+  seed:
+    <<: *backend
+    profiles: [demo]
+    user: root
+    command: ["python", "-m", "app.seed_demo", "--key-file", "/demo/key"]
+    environment:
+      <<: *backend-env
+      TRACELENS_DEMO_PASSWORD: ${TRACELENS_DEMO_PASSWORD:-}
+    volumes: ["demo-key:/demo"]
+    restart: "no"
+
+  gateway: { <<: *shop, environment: { <<: *shop-env, SERVICE_NAME: gateway } }
+  orders: { <<: *shop, environment: { <<: *shop-env, SERVICE_NAME: orders } }
+  payments: { <<: *shop, environment: { <<: *shop-env, SERVICE_NAME: payments } }
+  inventory: { <<: *shop, environment: { <<: *shop-env, SERVICE_NAME: inventory } }
+  traffic:
+    <<: *shop
+    command: ["uvicorn", "traffic:app", "--host", "0.0.0.0", "--port", "8000", "--log-level", "warning"]
+    environment: { GATEWAY_URL: "http://gateway:8000" }
+    depends_on: [gateway]
+  # docker compose run --rm simulate start payments database
+  simulate:
+    <<: *shop
+    profiles: [tools]
+    entrypoint: ["python", "simulate.py"]
+    command: ["status"]
+    environment:
+      <<: *shop-env
+      GATEWAY_URL: http://gateway:8000
+      TRAFFIC_URL: http://traffic:8000
+    depends_on: []
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    profiles: [monitoring]
+    volumes: ["./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+
+volumes:
+  db:
+  demo-key:

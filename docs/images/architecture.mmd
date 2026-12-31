@@ -1,0 +1,30 @@
+flowchart TB
+  subgraph Monitored["Monitored applications"]
+    SDK["Services with the Python SDK"]
+  end
+  Browser["Web interface<br/>React, TypeScript"]
+  subgraph Backend["FastAPI application"]
+    Ingest["Ingestion<br/>validate, redact, store"]
+    Query["Query and management<br/>roles checked on every route"]
+    Live["Live updates<br/>change notices"]
+  end
+  DB[("PostgreSQL + pgvector<br/>source of truth")]
+  Redis[("Redis<br/>jobs, notices, rate limits")]
+  subgraph Workers["Celery workers"]
+    Detector["Detector<br/>every 15 s"]
+    Investigator["Investigator<br/>evidence, citations"]
+    Maintenance["Maintenance<br/>partitions, retention"]
+  end
+  LLM["AI provider, optional"]
+  SDK -- "API key" --> Ingest
+  Browser -- "access token" --> Query
+  Live -- "WebSocket" --> Browser
+  Ingest --> DB
+  Query --> DB
+  Ingest -. notices .-> Redis
+  Redis -.-> Live
+  Redis -- jobs --> Workers
+  Detector --> DB
+  Investigator --> DB
+  Maintenance --> DB
+  Investigator -- "redacted evidence" --> LLM

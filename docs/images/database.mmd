@@ -1,0 +1,22 @@
+erDiagram
+  users ||--o{ project_members : joins
+  projects ||--o{ project_members : has
+  users ||--o{ refresh_tokens : holds
+  projects ||--o{ api_keys : issues
+  projects ||--o{ services : contains
+  services ||--o{ service_links : "calls, is called"
+  services ||--o{ deployments : releases
+  services ||--o{ heartbeats : sends
+  services ||--o{ log_groups : produces
+  log_groups ||--o{ log_entries : groups
+  services ||--o{ metric_windows : reports
+  services ||--o{ detector_models : trains
+  detector_models ||--o{ anomalies : finds
+  services ||--o{ anomalies : has
+  incidents ||--o{ incident_anomalies : links
+  anomalies ||--o{ incident_anomalies : links
+  incidents ||--o{ incident_logs : copies
+  incidents ||--o{ incident_events : records
+  incidents ||--o{ investigations : has
+  incidents ||--o| incident_memories : teaches
+  projects ||--o{ ingest_batches : deduplicates

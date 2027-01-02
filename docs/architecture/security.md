@@ -7,12 +7,17 @@ To report a vulnerability, see [SECURITY.md](../../SECURITY.md).
 - Passwords: Argon2id, 10 to 128 characters. Unknown emails take as long to check as wrong passwords, and the message is the same.
 - Access token: a JWT that lasts 15 minutes and is held in memory by the browser, not in storage.
 - Refresh token: random, stored as a hash, in an `HttpOnly`, `SameSite=Strict` cookie that only `/api/v1/auth` receives. It works once. If an old one is used again, every session from that sign-in ends.
-- Roles per project: viewer, engineer, admin. People outside a project get 404, so its existence is not confirmed.
+- Settings lists your sessions and can end them. After 8 failed sign-ins the account is locked for 15 minutes.
+- Roles per project: viewer, engineer, admin, owner. People outside a project get 404, so its existence is not confirmed.
 - **Isolation test:** every project route in the API schema is called by an outsider and without a token. New routes are included automatically.
 
 ## API keys
 
-A key can only send telemetry. It is shown once, stored as a SHA-256 hash and compared in constant time. A fast hash is enough because the key holds 256 random bits.
+A key can only send telemetry. It is shown once, stored as a SHA-256 hash and compared in constant time. A fast hash is enough because the key holds 256 random bits. A replaced key keeps working for 24 hours, so services can change over, and can be revoked at once.
+
+## Audit log
+
+Changes to members, roles, keys and project settings are recorded with the person and the time. Admins can read the log in Settings. It never contains a key or password. It is an ordinary table, so someone with database access could change it.
 
 ## Input
 
@@ -36,8 +41,8 @@ In production mode the application refuses to start with the default secret, a s
 ## Known gaps
 
 - No multi-factor authentication, single sign-on, password reset or email verification
-- No lockout per account: sign-in attempts are limited per address only
-- No audit log for member and key changes
+- Account lockout lets someone who knows your email lock you out for 15 minutes
+- Projects are separated by application code, not by Row-Level Security in the database
 - Rate limits stop working while Redis is down
 - Telemetry is not encrypted at rest by TraceLens. Use disk encryption.
 - There has been no independent security review

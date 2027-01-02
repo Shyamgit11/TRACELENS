@@ -10,7 +10,9 @@ INSECURE_SECRET = "development-only-secret-change-me-now"  # noqa: S105
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="TRACELENS_", env_file=".env", extra="ignore", env_ignore_empty=True)
+    model_config = SettingsConfigDict(
+        env_prefix="TRACELENS_", env_file=".env", extra="ignore", env_ignore_empty=True
+    )
 
     app_name: str = "TraceLens"
     environment: Literal["development", "test", "staging", "production"] = "development"

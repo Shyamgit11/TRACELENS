@@ -441,7 +441,7 @@ export default function Scene(props: SceneProps) {
         flat
         onPointerMissed={() => onSelect(null)}
       >
-        <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(0.75, d * 0.8))} onIncline={() => setDpr((d) => Math.min(limit, d * 1.15))} flipflops={4} onFallback={() => setDpr(1)} />
+        <PerformanceMonitor bounds={() => [28, 55]} onDecline={() => setDpr((d) => Math.max(0.75, d * 0.8))} onIncline={() => setDpr((d) => Math.min(limit, d * 1.15))} flipflops={4} onFallback={() => setDpr(1)} />
         <World {...props} labels={labels} />
         <Rig {...props} />
         <Watch onLost={onLost} />

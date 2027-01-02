@@ -1,6 +1,5 @@
 import '@fontsource-variable/geist/wght.css'
-import '@fontsource-variable/inter/wght.css'
-import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource-variable/geist-mono/wght.css'
 import './index.css'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { Layout } from './components/Layout'

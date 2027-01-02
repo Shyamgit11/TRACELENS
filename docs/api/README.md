@@ -83,6 +83,8 @@ Every error has the same shape:
 | `POST` | `/api/v1/auth/refresh` | Refresh |
 | `POST` | `/api/v1/auth/logout` | Logout |
 | `GET` | `/api/v1/auth/me` | Me |
+| `GET` | `/api/v1/auth/sessions` | Every browser that is signed in to your account. |
+| `DELETE` | `/api/v1/auth/sessions/{session_id}` | End Session |
 
 ### Projects
 
@@ -96,7 +98,9 @@ Every error has the same shape:
 | `DELETE` | `/api/v1/projects/{project_id}/members/{user_id}` | Remove Member |
 | `GET` | `/api/v1/projects/{project_id}/api-keys` | List Keys |
 | `POST` | `/api/v1/projects/{project_id}/api-keys` | Create Key |
+| `POST` | `/api/v1/projects/{project_id}/api-keys/{key_id}/rotate` | Create a replacement. The old key keeps working for 24 hours. |
 | `DELETE` | `/api/v1/projects/{project_id}/api-keys/{key_id}` | Revoke Key |
+| `GET` | `/api/v1/projects/{project_id}/audit` | Changes to members and API keys, newest first. |
 
 ### Telemetry
 
@@ -108,10 +112,21 @@ Every error has the same shape:
 | `GET` | `/api/v1/projects/{project_id}/log-groups` | Log Groups |
 | `GET` | `/api/v1/projects/{project_id}/metrics/overview` | Overview |
 | `GET` | `/api/v1/projects/{project_id}/metrics/series` | Series |
+| `GET` | `/api/v1/projects/{project_id}/metrics/heatmap` | Heatmap |
 | `GET` | `/api/v1/projects/{project_id}/metrics/endpoints` | Endpoints |
 | `GET` | `/api/v1/projects/{project_id}/events` | Events |
 | `GET` | `/api/v1/projects/{project_id}/anomalies` | Anomalies |
+| `GET` | `/api/v1/projects/{project_id}/anomalies/quality` | How often people agreed with confirmed detections, per method. |
+| `PUT` | `/api/v1/projects/{project_id}/anomalies/{anomaly_id}/verdict` | Say whether a detection was right. `null` withdraws the verdict. |
 | `GET` | `/api/v1/projects/{project_id}/anomalies/{anomaly_id}` | Anomaly |
+
+### System
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/projects/{project_id}/pipeline` | Pipeline Status |
+| `GET` | `/health/live` | Live |
+| `GET` | `/health/ready` | Ready |
 
 ### Incidents
 
@@ -125,6 +140,7 @@ Every error has the same shape:
 | `POST` | `/api/v1/projects/{project_id}/incidents/{incident_id}/events` | Add Note |
 | `GET` | `/api/v1/projects/{project_id}/incidents/{incident_id}/similar` | Similar |
 | `POST` | `/api/v1/projects/{project_id}/incidents/{incident_id}/memory` | Save the cause a person confirmed. Later investigations can retrieve it. |
+| `GET` | `/api/v1/projects/{project_id}/memories` | Resolved incidents with a confirmed cause. `q` orders them by similarity to a description. |
 
 ### Investigations
 
@@ -148,13 +164,6 @@ Every error has the same shape:
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `POST` | `/api/v1/projects/{project_id}/live-ticket` | Browsers cannot send headers on a WebSocket. A single-use ticket keeps the access token out of the URL and out of access logs. |
-
-### System
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/health/live` | Live |
-| `GET` | `/health/ready` | Ready |
 
 ### WebSocket
 

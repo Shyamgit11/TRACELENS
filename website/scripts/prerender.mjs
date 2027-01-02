@@ -18,7 +18,9 @@ const DOCS = [
   ['ai-pipeline', 'AI pipeline', 'docs/architecture/ai-pipeline.md'],
   ['ml-methodology', 'Detection method', 'docs/architecture/ml-methodology.md'],
   ['security', 'Security', 'docs/architecture/security.md'],
+  ['reliability', 'Delivery and recovery', 'docs/architecture/reliability.md'],
   ['deployment', 'Deployment', 'docs/development/deployment.md'],
+  ['production-readiness', 'Production readiness', 'docs/production-readiness.md'],
 ]
 // Search titles and descriptions: what someone would look for, in words the page really covers.
 const SEARCH = {
@@ -28,8 +30,10 @@ const SEARCH = {
   'architecture-document': ['System architecture', 'How TraceLens is built with FastAPI, PostgreSQL, Redis and Celery, and what each choice costs.'],
   database: ['PostgreSQL and pgvector database design', 'The TraceLens database design: daily partitions, latency histograms, indexes and incident memory with PostgreSQL and pgvector.'],
   'ai-pipeline': ['AI root cause analysis with checked citations', 'How TraceLens gathers evidence, asks an AI model for a probable cause, and rejects answers that cite evidence that does not exist.'],
-  'ml-methodology': ['Anomaly detection with robust z-scores', 'How TraceLens detects anomalies in service metrics with median-based z-scores and Isolation Forest, with evaluation results on synthetic data.'],
+  'ml-methodology': ['Anomaly detection with robust z-scores', 'How TraceLens detects anomalies in service metrics with median-based z-scores, moving averages and Isolation Forest, with evaluation results on synthetic data.'],
   security: ['Security design', 'How TraceLens protects accounts, API keys and telemetry, and removes secrets before anything is sent to an AI provider.'],
+  reliability: ['Delivery guarantees and recovery', 'What TraceLens guarantees when Redis, a worker or the database fails, and how lost jobs come back.'],
+  'production-readiness': ['Production readiness report', 'What has been tested in TraceLens, what has not, and the known security and operational risks.'],
   deployment: ['Self-hosting and deployment', 'How to host TraceLens yourself with Docker, including configuration, HTTPS with a reverse proxy, backup and restore.'],
 }
 const bySource = Object.fromEntries(DOCS.map(([slug, , file]) => [file, `${slug}.html`]))

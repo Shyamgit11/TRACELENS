@@ -21,8 +21,8 @@ const STACK = [
   ['FastAPI, Pydantic', 'Typed requests, and a schema the web client is generated from'],
   ['PostgreSQL, pgvector', 'Telemetry, incidents and embeddings in one place'],
   ['Redis, Celery', 'Scheduled detection and slow work outside the request'],
-  ['scikit-learn, NumPy', 'Isolation Forest and median-based statistics'],
-  ['React, TypeScript', 'Nine pages against the real API'],
+  ['scikit-learn, NumPy', 'Median-based statistics, moving averages and Isolation Forest'],
+  ['React, Three.js', 'A live 3D map of your services, and a 2D one with the same data'],
   ['OpenTelemetry, Prometheus', 'TraceLens can be observed too'],
   ['Docker Compose', 'The whole system from one command'],
 ]
@@ -182,7 +182,7 @@ export function FinalCall() {
         </a>
       </div>
       <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="absolute inset-x-0 bottom-10 h-14 w-full" aria-hidden="true">
-        <path d="M0 30H150L162 6L176 54L188 18L198 40L208 28L216 30H1200" fill="none" stroke="#537bff" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d="M0 30H150L162 6L176 54L188 18L198 40L208 28L216 30H1200" fill="none" stroke="#4d9eff" strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
     </section>
   )

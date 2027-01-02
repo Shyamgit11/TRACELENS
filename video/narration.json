@@ -1,0 +1,13 @@
+[
+ ["problem","When software fails, the evidence is everywhere. Logs. Metrics. Deployments. Services that depend on each other. The hard part is putting it together."],
+ ["name","This is TraceLens. An open-source observatory for your software."],
+ ["read","Every sphere is one of your services. The higher it floats, the slower it answers. The bigger it is, the more traffic it handles. And the lights are requests, moving from one service to the next."],
+ ["fail","Now, watch a database fail. It's a simulation, in a sample shop. Failed requests turn red, and the arc around each service shows how many are failing."],
+ ["detect","TraceLens has learned what is normal for each service. So when something stays abnormal for more than a minute, it opens an incident by itself."],
+ ["gather","Then it gathers the evidence. The metrics that moved. The errors that are new. What was deployed, and what each service depends on."],
+ ["source","Every statement links to its source. Click one, and you see the original logs."],
+ ["ai","You can connect an AI model to suggest a probable cause. But it has to cite this same evidence. If it cites something that doesn't exist, code rejects the answer."],
+ ["memory","And once you confirm the real cause, TraceLens remembers it. So the next investigation starts with what you learned."],
+ ["open","It runs on your own machine, with Docker. It's an early release, and every limit we know about is written down."],
+ ["end","TraceLens. See the failure. Find the evidence. Open source, on GitHub."]
+]

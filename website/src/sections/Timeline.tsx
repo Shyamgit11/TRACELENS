@@ -36,9 +36,9 @@ export function Timeline() {
           <div className="relative">
             <svg viewBox="0 0 1000 220" className="h-44 w-full md:h-56" preserveAspectRatio="none" aria-hidden="true">
               <path d={path(rows, (r) => x(r[0]), (r) => y(r[1]))} fill="none" stroke="#3a4459" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-              <path d={path(rows.filter((r) => r[0] <= t), (r) => x(r[0]), (r) => y(r[1]))} fill="none" stroke="#537bff" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+              <path d={path(rows.filter((r) => r[0] <= t), (r) => x(r[0]), (r) => y(r[1]))} fill="none" stroke="#4d9eff" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
               {MOMENTS.slice(1).map((m) => (
-                <line key={m.name} x1={x(m.t)} x2={x(m.t)} y1="0" y2="220" stroke={m.t <= t ? '#6b7689' : '#252c3a'} vectorEffect="non-scaling-stroke" />
+                <line key={m.name} x1={x(m.t)} x2={x(m.t)} y1="0" y2="220" stroke={m.t <= t ? '#64748b' : '#1e2a3a'} vectorEffect="non-scaling-stroke" />
               ))}
             </svg>
             <input

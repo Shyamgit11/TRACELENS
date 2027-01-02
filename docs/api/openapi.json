@@ -204,6 +204,106 @@
     ]
    }
   },
+  "/api/v1/auth/sessions": {
+   "get": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "List Sessions",
+    "description": "Every browser that is signed in to your account.",
+    "operationId": "list_sessions",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "tracelens_refresh",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tracelens Refresh"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SignInOut"
+         },
+         "title": "Response List Sessions"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/sessions/{session_id}": {
+   "delete": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "End Session",
+    "operationId": "end_session",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/projects": {
    "get": {
     "tags": [
@@ -611,6 +711,65 @@
     }
    }
   },
+  "/api/v1/projects/{project_id}/api-keys/{key_id}/rotate": {
+   "post": {
+    "tags": [
+     "Projects"
+    ],
+    "summary": "Rotate Key",
+    "description": "Create a replacement. The old key keeps working for 24 hours.",
+    "operationId": "rotate_key",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "key_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Key Id"
+      }
+     },
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiKeyCreated"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/projects/{project_id}/api-keys/{key_id}": {
    "delete": {
     "tags": [
@@ -648,6 +807,71 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/audit": {
+   "get": {
+    "tags": [
+     "Projects"
+    ],
+    "summary": "Audit Log",
+    "description": "Changes to members and API keys, newest first.",
+    "operationId": "audit_log",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 100,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AuditOut"
+         },
+         "title": "Response Audit Log"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -1493,6 +1717,122 @@
     }
    }
   },
+  "/api/v1/projects/{project_id}/metrics/heatmap": {
+   "get": {
+    "tags": [
+     "Telemetry"
+    ],
+    "summary": "Heatmap",
+    "operationId": "heatmap",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "name": "service_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Service Id"
+      }
+     },
+     {
+      "name": "environment",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 40
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Environment"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HeatmapOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/projects/{project_id}/metrics/endpoints": {
    "get": {
     "tags": [
@@ -1872,6 +2212,177 @@
           "$ref": "#/components/schemas/AnomalyOut"
          },
          "title": "Response Anomalies"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/anomalies/quality": {
+   "get": {
+    "tags": [
+     "Telemetry"
+    ],
+    "summary": "Detector Quality",
+    "description": "How often people agreed with confirmed detections, per method.",
+    "operationId": "detector_quality",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DetectorQuality"
+         },
+         "title": "Response Detector Quality"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/anomalies/{anomaly_id}/verdict": {
+   "put": {
+    "tags": [
+     "Telemetry"
+    ],
+    "summary": "Judge Anomaly",
+    "description": "Say whether a detection was right. `null` withdraws the verdict.",
+    "operationId": "judge_anomaly",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "anomaly_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Anomaly Id"
+      }
+     },
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerdictIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnomalyOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/pipeline": {
+   "get": {
+    "tags": [
+     "Telemetry",
+     "System"
+    ],
+    "summary": "Pipeline Status",
+    "operationId": "pipeline_status",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PipelineOut"
         }
        }
       }
@@ -2510,6 +3021,88 @@
     }
    }
   },
+  "/api/v1/projects/{project_id}/memories": {
+   "get": {
+    "tags": [
+     "Incidents"
+    ],
+    "summary": "List Memories",
+    "description": "Resolved incidents with a confirmed cause. `q` orders them by similarity to a description.",
+    "operationId": "list_memories",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 300
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/MemoryOut"
+         },
+         "title": "Response List Memories"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/projects/{project_id}/incidents/{incident_id}/investigations": {
    "post": {
     "tags": [
@@ -3133,6 +3726,31 @@
      "is_simulated": {
       "type": "boolean",
       "title": "Is Simulated"
+     },
+     "verdict": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "real",
+         "false_alarm"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verdict"
+     },
+     "pattern": {
+      "type": "string",
+      "enum": [
+       "developing",
+       "spike",
+       "sustained",
+       "severe"
+      ],
+      "title": "Pattern"
      }
     },
     "type": "object",
@@ -3150,7 +3768,9 @@
      "detected_at",
      "last_seen_at",
      "hits",
-     "is_simulated"
+     "is_simulated",
+     "verdict",
+     "pattern"
     ],
     "title": "AnomalyOut"
    },
@@ -3326,6 +3946,65 @@
     ],
     "title": "ApiKeyOut"
    },
+   "AuditOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "action": {
+      "type": "string",
+      "title": "Action"
+     },
+     "target": {
+      "type": "string",
+      "title": "Target"
+     },
+     "data": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Data"
+     },
+     "actor": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UserRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "request_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Request Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "action",
+     "target",
+     "data",
+     "actor",
+     "request_id",
+     "created_at"
+    ],
+    "title": "AuditOut"
+   },
    "DeploymentIn": {
     "properties": {
      "batch_id": {
@@ -3403,6 +4082,34 @@
      "deployed_at"
     ],
     "title": "DeploymentIn"
+   },
+   "DetectorQuality": {
+    "properties": {
+     "method": {
+      "type": "string",
+      "title": "Method"
+     },
+     "confirmed": {
+      "type": "integer",
+      "title": "Confirmed"
+     },
+     "reviewed": {
+      "type": "integer",
+      "title": "Reviewed"
+     },
+     "false_alarms": {
+      "type": "integer",
+      "title": "False Alarms"
+     }
+    },
+    "type": "object",
+    "required": [
+     "method",
+     "confirmed",
+     "reviewed",
+     "false_alarms"
+    ],
+    "title": "DetectorQuality"
    },
    "EndpointOut": {
     "properties": {
@@ -3623,6 +4330,58 @@
      "service"
     ],
     "title": "HeartbeatIn"
+   },
+   "HeatmapOut": {
+    "properties": {
+     "step_seconds": {
+      "type": "integer",
+      "title": "Step Seconds"
+     },
+     "bounds_ms": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Bounds Ms"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/HeatmapRow"
+      },
+      "type": "array",
+      "title": "Rows"
+     }
+    },
+    "type": "object",
+    "required": [
+     "step_seconds",
+     "bounds_ms",
+     "rows"
+    ],
+    "title": "HeatmapOut",
+    "description": "Requests per latency bucket. `bounds_ms` are upper bounds; the last bucket has none."
+   },
+   "HeatmapRow": {
+    "properties": {
+     "ts": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Ts"
+     },
+     "counts": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Counts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ts",
+     "counts"
+    ],
+    "title": "HeatmapRow"
    },
    "IncidentDetail": {
     "properties": {
@@ -4254,6 +5013,21 @@
       ],
       "title": "Tokens Out"
      },
+     "cost_usd": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Usd"
+     },
+     "redeliveries": {
+      "type": "integer",
+      "title": "Redeliveries"
+     },
      "duration_ms": {
       "anyOf": [
        {
@@ -4269,6 +5043,18 @@
       "type": "string",
       "format": "date-time",
       "title": "Created At"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
      },
      "completed_at": {
       "anyOf": [
@@ -4299,8 +5085,11 @@
      "prompt_version",
      "tokens_in",
      "tokens_out",
+     "cost_usd",
+     "redeliveries",
      "duration_ms",
      "created_at",
+     "started_at",
      "completed_at"
     ],
     "title": "InvestigationOut"
@@ -4607,6 +5396,86 @@
     ],
     "title": "MemoryIn"
    },
+   "MemoryOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "incident_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Incident Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "affected_services": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Affected Services"
+     },
+     "metrics": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Metrics"
+     },
+     "cause": {
+      "type": "string",
+      "title": "Cause"
+     },
+     "resolution": {
+      "type": "string",
+      "title": "Resolution"
+     },
+     "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Occurred At"
+     },
+     "is_sample": {
+      "type": "boolean",
+      "title": "Is Sample"
+     },
+     "similarity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Similarity"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "incident_id",
+     "title",
+     "affected_services",
+     "metrics",
+     "cause",
+     "resolution",
+     "occurred_at",
+     "is_sample"
+    ],
+    "title": "MemoryOut"
+   },
    "MetricBatch": {
     "properties": {
      "batch_id": {
@@ -4761,6 +5630,52 @@
      "items"
     ],
     "title": "Page[LogOut]"
+   },
+   "PipelineOut": {
+    "properties": {
+     "detection": {
+      "type": "string",
+      "enum": [
+       "running",
+       "late",
+       "never_ran"
+      ],
+      "title": "Detection"
+     },
+     "last_detection_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Detection At"
+     },
+     "live_updates": {
+      "type": "boolean",
+      "title": "Live Updates"
+     },
+     "ai": {
+      "type": "string",
+      "enum": [
+       "configured",
+       "off"
+      ],
+      "title": "Ai"
+     }
+    },
+    "type": "object",
+    "required": [
+     "detection",
+     "last_detection_at",
+     "live_updates",
+     "ai"
+    ],
+    "title": "PipelineOut",
+    "description": "Whether TraceLens itself is working. Health is only current while detection runs."
    },
    "Point": {
     "properties": {
@@ -4968,7 +5883,8 @@
     "enum": [
      "viewer",
      "engineer",
-     "admin"
+     "admin",
+     "owner"
     ],
     "title": "Role"
    },
@@ -5163,6 +6079,50 @@
      "expires_in"
     ],
     "title": "SessionOut"
+   },
+   "SignInOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "user_agent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Agent"
+     },
+     "signed_in_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Signed In At"
+     },
+     "last_used_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Used At"
+     },
+     "current": {
+      "type": "boolean",
+      "title": "Current"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "user_agent",
+     "signed_in_at",
+     "last_used_at",
+     "current"
+    ],
+    "title": "SignInOut",
+    "description": "One signed-in browser. The ID names the sign-in and is not a credential."
    },
    "SimilarOut": {
     "properties": {
@@ -5417,6 +6377,31 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "VerdictIn": {
+    "properties": {
+     "verdict": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "real",
+         "false_alarm"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verdict"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "verdict"
+    ],
+    "title": "VerdictIn"
    }
   },
   "securitySchemes": {

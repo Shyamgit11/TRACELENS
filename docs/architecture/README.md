@@ -51,7 +51,7 @@ FastAPI dependencies supply the database session, the user and the project. Test
 | --- | --- |
 | AI provider | The incident gets an evidence report and the reason is shown |
 | Redis | Ingestion and queries continue. Live updates, detection and jobs stop until it returns. |
-| Worker | Jobs wait. A job lost with its worker is delivered again. |
+| Worker | Jobs wait. A job lost with its worker is sent again. See [delivery and recovery](reliability.md). |
 | PostgreSQL | `/health/ready` returns 503. The SDK keeps up to 200 batches and retries. |
 | TraceLens itself | Monitored services are unaffected: the SDK only touches memory on the request path |
 

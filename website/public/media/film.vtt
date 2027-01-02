@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00.150 --> 00:03.105
+When software fails, the evidence is everywhere.
+
+00:03.105 --> 00:07.915
+Logs. Metrics. Deployments. Services that depend on each other.
+
+00:07.915 --> 00:10.006
+The hard part is putting it together.
+
+00:10.617 --> 00:15.033
+This is TraceLens. An open-source observatory for your software.
+
+00:15.617 --> 00:17.897
+Every sphere is one of your services.
+
+00:17.897 --> 00:20.837
+The higher it floats, the slower it answers.
+
+00:20.837 --> 00:23.862
+The bigger it is, the more traffic it handles.
+
+00:23.862 --> 00:27.755
+And the lights are requests, moving from one service to the next.
+
+00:28.350 --> 00:32.945
+Now, watch a database fail. It's a simulation, in a sample shop.
+
+00:32.945 --> 00:38.398
+Failed requests turn red, and the arc around each service shows how many are failing.
+
+00:38.983 --> 00:42.563
+TraceLens has learned what is normal for each service.
+
+00:42.563 --> 00:48.135
+So when something stays abnormal for more than a minute, it opens an incident by itself.
+
+00:48.750 --> 00:52.080
+Then it gathers the evidence. The metrics that moved.
+
+00:52.080 --> 00:53.670
+The errors that are new.
+
+00:53.670 --> 00:56.793
+What was deployed, and what each service depends on.
+
+00:57.383 --> 00:59.608
+Every statement links to its source.
+
+00:59.608 --> 01:02.461
+Click one, and you see the original logs.
+
+01:03.050 --> 01:06.905
+You can connect an AI model to suggest a probable cause.
+
+01:06.905 --> 01:09.400
+But it has to cite this same evidence.
+
+01:09.400 --> 01:13.653
+If it cites something that doesn't exist, code rejects the answer.
+
+01:14.250 --> 01:18.405
+And once you confirm the real cause, TraceLens remembers it.
+
+01:18.405 --> 01:21.695
+So the next investigation starts with what you learned.
+
+01:22.283 --> 01:25.153
+It runs on your own machine, with Docker.
+
+01:25.153 --> 01:29.345
+It's an early release, and every limit we know about is written down.
+
+01:29.950 --> 01:33.270
+TraceLens. See the failure. Find the evidence.
+
+01:33.270 --> 01:35.177
+Open source, on GitHub.

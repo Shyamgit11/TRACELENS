@@ -4,7 +4,8 @@ import { type ReactNode, useState } from 'react'
 
 export const Mark = ({ size = 24 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M1 14h5.5L9 6l3.5 13L15 14h8" stroke="#537bff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="12" cy="12" r="10.4" stroke="#4d9eff" strokeWidth="1.3" strokeDasharray="13.6 2.73" transform="rotate(-37 12 12)" />
+    <path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
@@ -16,7 +17,7 @@ export const GitHubMark = ({ size = 17 }: { size?: number }) => (
 
 const base =
   'inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-[15px] font-medium transition-colors duration-150'
-export const primary = `${base} bg-accent text-page hover:bg-[#6f91ff] active:bg-[#4a70ea]`
+export const primary = `${base} bg-accent text-page hover:bg-[#74b3ff] active:bg-[#3f8cea]`
 export const secondary = `${base} border border-edge/60 hover:border-ink active:bg-panel`
 
 /** Appears once. Content is visible without JavaScript and with reduced motion. */

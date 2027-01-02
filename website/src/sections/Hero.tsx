@@ -58,7 +58,7 @@ export function Hero({ onWatch }: { onWatch: () => void }) {
             </a>
             <button type="button" className={secondary} onClick={onWatch}>
               <Play size={16} aria-hidden="true" />
-              Watch product demo
+              Watch the film
             </button>
           </div>
         </div>
@@ -86,30 +86,30 @@ function SignalField() {
               <path
                 key={n}
                 d={path(line.map((v, i) => [i, v]), ([i]) => x(i), ([, v]) => slot(row) + v * 9)}
-                stroke="#2f394c"
+                stroke="#26344a"
               />
             )
           })}
         </g>
-        <path d={signal} pathLength={1} className="trace" fill="none" stroke="#537bff" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d={signal} pathLength={1} className="trace" fill="none" stroke="#4d9eff" strokeWidth="2.5" strokeLinejoin="round" />
         <g className="later" style={{ animationDelay: '2.1s' }}>
-          <circle cx={x(peak)} cy={y - 162} r="6" fill="#090b10" stroke="#f87171" strokeWidth="2.5" />
-          <text x={x(peak) + 16} y={y - 172} fill="#f5f7fc" fontSize="15" fontFamily="Inter Variable">
+          <circle cx={x(peak)} cy={y - 162} r="6" fill="#07090d" stroke="#ff5368" strokeWidth="2.5" />
+          <text x={x(peak) + 16} y={y - 172} fill="#eef4fc" fontSize="15" fontFamily="Geist Variable">
             payments, p95 {Math.max(...(recording.series.payments as Row[]).map((r) => r[1]))} ms
           </text>
         </g>
-        <g className="later" style={{ animationDelay: '3s' }} fontFamily="Inter Variable" fontSize="15">
-          <path d={`M640 ${y + 5}H676`} stroke="#537bff" strokeWidth="2.5" />
-          <path d={`M712 ${y - 23}V${y - 77}M712 ${y - 133}V${y - 187}`} stroke="#6b7689" strokeWidth="1.5" />
+        <g className="later" style={{ animationDelay: '3s' }} fontFamily="Geist Variable" fontSize="15">
+          <path d={`M640 ${y + 5}H676`} stroke="#4d9eff" strokeWidth="2.5" />
+          <path d={`M712 ${y - 23}V${y - 77}M712 ${y - 133}V${y - 187}`} stroke="#64748b" strokeWidth="1.5" />
           {[
             ['payments', 0, true],
             ['orders', 1, false],
             ['gateway', 2, false],
           ].map(([name, n, source]) => (
             <g key={String(name)}>
-              <circle cx="712" cy={y + 5 - Number(n) * 110} r="28" fill="#10141d" stroke={source ? '#537bff' : '#6b7689'} strokeWidth={source ? 2.5 : 1.5} />
-              <circle cx="712" cy={y + 5 - Number(n) * 110} r="5" fill={source ? '#f87171' : '#fbbf24'} />
-              <text x="752" y={y + 10 - Number(n) * 110} fill={source ? '#f5f7fc' : '#9aa4b5'}>
+              <circle cx="712" cy={y + 5 - Number(n) * 110} r="28" fill="#0a101a" stroke={source ? '#4d9eff' : '#64748b'} strokeWidth={source ? 2.5 : 1.5} />
+              <circle cx="712" cy={y + 5 - Number(n) * 110} r="5" fill={source ? '#ff5368' : '#f2b85b'} />
+              <text x="752" y={y + 10 - Number(n) * 110} fill={source ? '#eef4fc' : '#9aabc0'}>
                 {name}
               </text>
             </g>

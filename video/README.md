@@ -1,8 +1,9 @@
-# Videos
+# The film
 
-The trailer and the demonstration are drawn from screenshots of one real run of the sample shop.
+It shows the real application while the sample shop fails, with a spoken explanation.
 
-- `trailer.html` paints the trailer as a function of time. `render.py` films it and synthesises the soundtrack.
-- `demo.py` builds the technical demonstration.
+1. `speak.py` turns `narration.json` into speech with Kokoro, an open model. The voice is generated, and the film says so.
+2. `film.py` films the running application. It uses only simulated telemetry.
+3. `render.py` adds the captions, mixes the voice with music that it synthesises itself, and writes the film and its subtitles. `--tall` makes the version for phones.
 
-Both read `$VIDEO_WORK` (default `/tmp/video`), which must hold the fonts, `recording.json`, `code.txt`, `commits.txt` and a `footage` folder. The footage is not in the repository because of its size. After a change of name or address, edit `REPO` in `trailer.html` and the last segment in `demo.py`.
+Work files go to `$VIDEO_WORK`, by default `/tmp/film`. To change one sentence, edit `narration.json`, run `speak.py`, and then `render.py --only NAME`.

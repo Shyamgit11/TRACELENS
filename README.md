@@ -7,13 +7,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-537bff" alt="MIT licence" /></a>
 </p>
 
-![Dashboard during a simulated database failure](docs/images/dashboard.webp)
+![The command centre during a simulated database failure](docs/images/command-centre.webp)
 
 TraceLens collects logs and metrics from your services, notices when one leaves its normal range, opens an incident and gathers the evidence. An AI provider can then propose a probable cause, and every claim must cite stored telemetry. Without one, you still get an ordered evidence report.
 
 > **Early release.** Tested with a simulated shop, not with real production traffic. All screenshots show simulated telemetry. See [known limitations](#known-limitations).
 
-[Website](https://shyamgit11.github.io/TRACELENS/) · [Quick start](#quick-start) · [Demo video](#demonstration) · [Architecture](docs/architecture/README.md) · [API](docs/api/README.md) · [Contributing](CONTRIBUTING.md)
+[Website](https://shyamgit11.github.io/TRACELENS/) · [Quick start](#quick-start) · [Film](#demonstration) · [Architecture](ARCHITECTURE.md) · [API](docs/api/README.md) · [Contributing](CONTRIBUTING.md)
 
 ## Why TraceLens?
 
@@ -102,10 +102,10 @@ One FastAPI application and one set of Celery workers share PostgreSQL. Ingestio
 | Storage | PostgreSQL with pgvector, daily partitions |
 | Jobs and live updates | Redis, Celery, WebSockets |
 | Detection | scikit-learn, NumPy |
-| Interface | React, TypeScript, Vite, Tailwind CSS, Recharts |
+| Interface | React, TypeScript, Vite, Tailwind CSS, Three.js |
 | Own monitoring | OpenTelemetry, Prometheus, JSON logs |
 
-Read more: [system architecture](docs/architecture/README.md), [database](docs/architecture/database.md), [AI pipeline](docs/architecture/ai-pipeline.md), [detection method](docs/architecture/ml-methodology.md), [security](docs/architecture/security.md), [decisions](docs/decisions/README.md).
+Read more: [system architecture](docs/architecture/README.md), [database](docs/architecture/database.md), [AI pipeline](docs/architecture/ai-pipeline.md), [detection method](docs/architecture/ml-methodology.md), [security](docs/architecture/security.md), [delivery and recovery](docs/architecture/reliability.md), [decisions](docs/decisions/README.md).
 
 ## Configuration
 
@@ -124,30 +124,35 @@ All settings are in [`.env.example`](.env.example) and [`config.py`](backend/app
 
 ## How well does it detect?
 
-On **synthetic** data, with the settings in use: 82% of failures found, 97% of incidents real, about 1 false incident per service per day, and 90 seconds to detect. Mild combined changes and falls in traffic are missed about half the time. Isolation Forest adds almost nothing over simple statistics on this data. The [method and full results](docs/architecture/ml-methodology.md) are published with the script.
+On **synthetic** data, with the settings in use: 94% of failures found, 97% of incidents real, about 1 false incident per service per day, and 90 seconds to detect. About a third of failures made of several mild changes are missed. Expect less on real systems. The [method and full results](docs/architecture/ml-methodology.md) are published with the script.
 
 ## Tests
 
 ```bash
-pytest                          # 143 backend and SDK tests on real PostgreSQL and Redis
-cd frontend && npm test         # Interface logic
+pytest                          # 184 backend and SDK tests on real PostgreSQL and Redis
+cd frontend && npm test         # 26 interface tests
+cd frontend && npm run e2e      # The whole journey in a real browser, against a running system
 TRACELENS_LIVE=1 pytest tests/integration -s    # Injects every failure into a running system
 ```
 
+What was checked, what was not, and what is still missing: [production readiness report](docs/production-readiness.md).
+
 ## Demonstration
 
-The [demo video](website/public/media/demo.mp4) follows one simulated failure through the product.
+The [film](https://shyamgit11.github.io/TRACELENS/#film) explains the product in 90 seconds, with a spoken explanation. It shows the running application with simulated telemetry.
 
 ## Roadmap
 
 **Completed**
 
 - [x] Ingestion, Python SDK, log search and grouping
-- [x] Dashboard, service health and performance pages with live updates
+- [x] Live 3D service map, with a 2D map and a table that show the same data
 - [x] Anomaly detection with a published evaluation
 - [x] Automatic incidents, workflow, notes and history
 - [x] Evidence reports, and validated AI investigations with two provider types
 - [x] Memory of confirmed incidents
+- [x] Audit log, session list, account lockout and API key replacement
+- [x] Recovery of lost jobs, and tested backups
 
 **In development**
 
@@ -160,7 +165,8 @@ The [demo video](website/public/media/demo.mp4) follows one simulated failure th
 - [ ] Notifications by email and chat
 - [ ] An incident when a service falls silent
 - [ ] Daily and weekly patterns in the baseline
-- [ ] Password reset and an audit log
+- [ ] Password reset and multi-factor authentication
+- [ ] Row-Level Security in the database
 
 **Requested by the community**
 
@@ -171,7 +177,8 @@ Nothing yet. Suggest something in [Discussions](https://github.com/Shyamgit11/TR
 - Not yet run against real production traffic, and there has been no independent security review
 - AI investigations are tested with simulated provider responses. No live model has been measured.
 - The default incident memory matches wording, not meaning
-- One PostgreSQL database holds everything, so very high volumes are out of scope
+- One PostgreSQL database holds everything, so very high volumes are out of scope, and there is no high availability
+- No password reset, multi-factor authentication or single sign-on
 - The SDK supports Python services built on FastAPI or Starlette
 - Redaction uses patterns and cannot recognise every secret
 

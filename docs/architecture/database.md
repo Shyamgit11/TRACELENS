@@ -1,6 +1,6 @@
 # Database
 
-Nineteen tables. The project is the isolation boundary: every row belongs to one, directly or through its service.
+Twenty-three tables. The project is the isolation boundary: every row belongs to one, directly or through its service.
 
 ![Entity relationship diagram](../images/database.svg)
 
@@ -16,6 +16,8 @@ Nineteen tables. The project is the isolation boundary: every row belongs to one
 | `incidents` | Numbered per project under a row lock. `version` prevents lost updates. |
 | `incident_logs` | Redacted copies, because raw logs expire before incidents do |
 | `investigations` | The full evidence, the result, the model, the prompt version and token counts, so any answer can be checked later |
+| `audit_events` | Who changed members, keys and settings. Secrets are never written to it. |
+| `job_runs` | The last start, success and error of each scheduled job |
 | `incident_memories` | Confirmed causes with a 384-value embedding and the name of the model that made it. Vectors from different models are never compared. |
 
 ## Search

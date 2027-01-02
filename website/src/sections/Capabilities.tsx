@@ -35,7 +35,7 @@ export function Capabilities() {
           </Reveal>
           <Reveal className="lg:col-span-7">
             <h3 className="text-2xl">Anomaly detection you can argue with</h3>
-            <p className="mt-3 max-w-[38rem] text-soft">A robust z-score names the metric, and an Isolation Forest looks for odd combinations. You always see the normal value beside the abnormal one.</p>
+            <p className="mt-3 max-w-[38rem] text-soft">One method looks for sudden changes, one for small changes that last, and one for odd combinations. You always see the normal value beside the abnormal one.</p>
             <Band />
           </Reveal>
           <Reveal className="lg:col-span-7">
@@ -96,8 +96,8 @@ function Band() {
   return (
     <figure className="mt-6">
       <svg viewBox="0 0 640 178" className="w-full" role="img" aria-label={`p95 latency on payments rises from about ${Math.round(median)} to ${Math.max(...rows.map((r) => r[1]))} milliseconds`}>
-        <rect x="0" width="640" y={y(median * 1.6)} height={y(median * 0.6) - y(median * 1.6)} fill="#34d399" opacity="0.16" />
-        <path d={path(rows, (r) => x(r[0]), (r) => y(r[1]))} fill="none" stroke="#537bff" strokeWidth="2.25" strokeLinejoin="round" />
+        <rect x="0" width="640" y={y(median * 1.6)} height={y(median * 0.6) - y(median * 1.6)} fill="#35d6a0" opacity="0.16" />
+        <path d={path(rows, (r) => x(r[0]), (r) => y(r[1]))} fill="none" stroke="#4d9eff" strokeWidth="2.25" strokeLinejoin="round" />
       </svg>
       <figcaption className="mt-2 flex flex-wrap justify-between gap-2 text-[13px] text-soft">
         <span>p95 latency on payments. The green band is roughly its normal range.</span>

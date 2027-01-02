@@ -2,11 +2,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { type KeyboardEvent, useRef, useState } from 'react'
 
 const STEPS = [
-  { id: 'collect', title: 'Collect', text: 'Services send logs, metrics and heartbeats through the SDK.', alt: 'Live logs page with filters by service and severity' },
-  { id: 'detect', title: 'Detect', text: 'Each minute is compared with that service’s own normal range.', alt: 'Dashboard with latency and error charts and a shaded anomaly' },
-  { id: 'open', title: 'Open', text: 'Related anomalies across connected services become one incident.', alt: 'Incident list with one critical incident' },
-  { id: 'investigate', title: 'Investigate', text: 'Logs, metrics, deployments and past incidents are gathered in order.', alt: 'Incident page with an ordered investigation beside its evidence' },
-  { id: 'check', title: 'Check', text: 'Every statement links to the log line or measurement behind it.', alt: 'Investigation with one citation selected and its evidence highlighted' },
+  { id: 'collect', title: 'Collect', text: 'Services send logs, metrics and heartbeats through the SDK.', alt: 'Live telemetry page full of database connection errors' },
+  { id: 'detect', title: 'Detect', text: 'Each minute is compared with that service’s own normal range.', alt: 'Command centre: a 3D map of four services, three of them degraded, above charts of errors and latency' },
+  { id: 'open', title: 'Open', text: 'Related anomalies across connected services become one incident.', alt: 'Incident page with the affected services, their measurements and a timeline' },
+  { id: 'investigate', title: 'Investigate', text: 'Logs, metrics, deployments and past incidents are gathered in order.', alt: 'Investigator page with lines from statements to evidence to services' },
+  { id: 'check', title: 'Check', text: 'Every statement links to the log line or measurement behind it.', alt: 'The original log lines behind one citation' },
 ]
 
 export function Product() {
@@ -50,14 +50,14 @@ export function Product() {
           </div>
           <div role="tabpanel" id="walkthrough" aria-labelledby={`tab-${step.id}`} className="min-w-0">
             <p className="mb-4 text-soft lg:hidden">{step.text}</p>
-            <div className="relative aspect-[1440/900] overflow-hidden rounded-[10px] border border-line bg-page">
+            <div className="relative aspect-video overflow-hidden rounded-[10px] border border-line bg-page">
               <AnimatePresence initial={false}>
                 <motion.img
                   key={step.id}
                   src={`media/${step.id}.webp`}
                   alt={step.alt}
-                  width={1440}
-                  height={900}
+                  width={1920}
+                  height={1080}
                   loading="lazy"
                   className="absolute inset-0 size-full object-cover object-left-top"
                   initial={still ? false : { opacity: 0 }}

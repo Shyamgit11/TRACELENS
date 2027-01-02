@@ -35,7 +35,7 @@ export function ArchitectureMap() {
                 key={a + b}
                 d={`M${from.x + BW / 2} ${y1}C${from.x + BW / 2} ${mid} ${to.x + BW / 2} ${mid} ${to.x + BW / 2} ${to.y}`}
                 fill="none"
-                stroke={on ? '#537bff' : '#3a4459'}
+                stroke={on ? '#4d9eff' : '#3a4459'}
                 strokeWidth={on ? 2.25 : 1.5}
                 className="transition-[stroke] duration-200"
               />

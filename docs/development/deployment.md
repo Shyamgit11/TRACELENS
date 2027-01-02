@@ -16,7 +16,14 @@ An AWS Lightsail or EC2 instance with 4 GB of memory is a reasonable start for a
    TRACELENS_ALLOW_REGISTRATION=true   # false after your first account exists
    ```
 
-4. Start it with `docker compose up --build -d`. The web server listens on `127.0.0.1:8080` only.
+4. Start an exact version. The web server listens on `127.0.0.1:8080` only.
+
+   ```bash
+   export TRACELENS_VERSION=$(git rev-parse --short HEAD)
+   docker compose -f compose.yaml -f compose.production.yaml up --build -d
+   ```
+
+   The production file turns on strict settings, drops container privileges, and limits memory and log size.
 5. Put a reverse proxy with HTTPS in front. With Caddy, this is the whole file:
 
    ```text
@@ -33,27 +40,52 @@ Behind a proxy, every visitor shares the proxy's address, so the sign-in limit a
 
 Give visitors the viewer role. Set `TRACELENS_INVESTIGATION_DAILY_LIMIT` low, and set a spending limit with your AI provider. The demo seed does not run in production mode.
 
-## Updates
+## Updates and rollback
 
 ```bash
-git pull
-docker compose up --build -d      # Migrations run before the API starts
+scripts/backup.sh backups/before-update.dump
+git pull && export TRACELENS_VERSION=$(git rev-parse --short HEAD)
+docker compose -f compose.yaml -f compose.production.yaml up --build -d   # Migrations run first
 ```
+
+To go back, set `TRACELENS_VERSION` to the earlier commit and start again with `--no-build`. Older images stay on the server until you remove them. If the update contained a migration, run `alembic downgrade` with the **newer** image first, or restore the backup.
 
 ## Backup and restore
 
 ```bash
-docker compose exec -T db pg_dump -U tracelens -Fc tracelens > tracelens.dump
-docker compose exec -T db pg_restore -U tracelens -d tracelens --clean --if-exists < tracelens.dump
+scripts/backup.sh backups/monday.dump
+docker compose stop api worker investigator beat
+scripts/restore.sh backups/monday.dump --yes
+docker compose start api worker investigator beat
 ```
 
-Store backups away from the server, and test a restore. Redis needs no backup.
+A backup contains password hashes and logs, so store it encrypted and away from the server. Nothing makes backups on a schedule for you: add `scripts/backup.sh` to cron. Anything stored after the last backup is lost in a restore. Redis needs no backup.
+
+## Environments
+
+| | `development` | `staging` | `production` |
+| --- | --- | --- | --- |
+| Weak secrets, default database password | Allowed | Refused | Refused |
+| API documentation at `/api/docs` | On | Off | Off |
+| Demo data | Available | Available | Refused |
+
+Use a separate `.env`, database and secrets for each one.
+
+## Monitoring
+
+Scrape `/metrics` from inside the network. Worth an alert:
+
+| Signal | Meaning |
+| --- | --- |
+| `/health/ready` is not 200 | PostgreSQL or Redis cannot be reached |
+| `time() - tracelens_job_last_success_timestamp_seconds{job="detect"}` above 120 | Detection has stopped |
+| `tracelens_redis_up` is 0 | No live updates or jobs |
 
 ## Growing on AWS (a plan, not tested)
 
 | Part | Service |
 | --- | --- |
-| API, worker, scheduler | ECS Fargate. Run exactly one scheduler. |
+| API, worker, investigator, scheduler | ECS Fargate. Run exactly one scheduler. |
 | Database | RDS for PostgreSQL with pgvector |
 | Redis | ElastiCache |
 | Web files | S3 with CloudFront, forwarding `/api` to a load balancer |

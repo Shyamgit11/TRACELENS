@@ -14,3 +14,14 @@ First version.
 - Memory of resolved incidents
 - Web interface with live updates
 - Sample shop with controllable failures
+
+Added in January 2027:
+
+- A new interface: a live 3D map of services, a command palette, a three-part incident view and an evidence graph for the investigator
+- EWMA, a third detector
+- Recovery of lost investigations, separate queues, and a page that shows the state of the pipeline
+- Owner role, audit log, session list, account lockout and API key replacement
+- Production Compose file, backup and restore scripts
+- Browser test of the complete journey
+
+Upgrading runs migration `0002`, which can be reversed.

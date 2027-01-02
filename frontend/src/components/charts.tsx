@@ -109,21 +109,21 @@ export function TimeChart({ points, lines, format, label, area, height = 168, ma
             }}
             onMouseLeave={() => setDrag(null)}
           >
-            <CartesianGrid vertical={false} stroke="#252c3a" />
+            <CartesianGrid vertical={false} stroke="#1e2a3a" />
             <XAxis
               dataKey="t"
               type="number"
               domain={['dataMin', 'dataMax']}
               tickFormatter={shortTime}
-              tick={{ fill: '#9aa4b5', fontSize: 11 }}
-              stroke="#252c3a"
+              tick={{ fill: '#9aabc0', fontSize: 11 }}
+              stroke="#1e2a3a"
               tickLine={false}
               minTickGap={48}
             />
             <YAxis
               width={52}
               tickFormatter={format}
-              tick={{ fill: '#9aa4b5', fontSize: 11 }}
+              tick={{ fill: '#9aabc0', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
               tickCount={4}
@@ -131,11 +131,11 @@ export function TimeChart({ points, lines, format, label, area, height = 168, ma
               domain={[0, (max: number) => (max > 0 ? max : area && label === 'Error rate' ? 0.1 : 1)]}
             />
             {merge(marks, first, last).map(([start, end]) => (
-              <ReferenceArea key={start} x1={start} x2={end} fill="#f87171" fillOpacity={0.12} stroke="#f87171" strokeOpacity={0.4} />
+              <ReferenceArea key={start} x1={start} x2={end} fill="#ff5368" fillOpacity={0.12} stroke="#ff5368" strokeOpacity={0.4} />
             ))}
-            {drag && <ReferenceArea x1={drag[0]} x2={drag[1]} fill="#537bff" fillOpacity={0.2} />}
+            {drag && <ReferenceArea x1={drag[0]} x2={drag[1]} fill="#4d9eff" fillOpacity={0.2} />}
             <Tooltip
-              cursor={{ stroke: '#6b7689' }}
+              cursor={{ stroke: '#64748b' }}
               isAnimationActive={false}
               content={({ active, payload, label: t }) =>
                 active && payload?.length ? (

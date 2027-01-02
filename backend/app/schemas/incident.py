@@ -6,6 +6,8 @@ from app.schemas.common import In, Out, UserRef, datetime, uuid
 
 Severity = Literal["low", "medium", "high", "critical"]
 Status = Literal["open", "investigating", "resolved", "closed"]
+# How long a deviation lasted, and how bad it was. "developing" is still too short to judge.
+Pattern = Literal["developing", "spike", "sustained", "severe"]
 Text = Annotated[str, Field(min_length=1, max_length=5000)]
 
 
@@ -24,6 +26,8 @@ class AnomalyOut(Out):
     last_seen_at: datetime
     hits: int
     is_simulated: bool
+    verdict: Literal["real", "false_alarm"] | None
+    pattern: Pattern
 
 
 class IncidentIn(In):
@@ -94,6 +98,23 @@ class IncidentEventOut(Out):
 class MemoryIn(In):
     cause: Text
     resolution: Text
+
+
+class MemoryOut(Out):
+    id: uuid.UUID
+    incident_id: uuid.UUID | None
+    title: str
+    affected_services: list[str]
+    metrics: list[str]
+    cause: str
+    resolution: str
+    occurred_at: datetime
+    is_sample: bool
+    similarity: float | None = None
+
+
+class VerdictIn(In):
+    verdict: Literal["real", "false_alarm"] | None
 
 
 class SimilarOut(Out):

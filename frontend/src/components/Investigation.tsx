@@ -1,11 +1,12 @@
 import clsx from 'clsx'
 import { FileText, Sparkles } from 'lucide-react'
+import { motion } from 'motion/react'
 import { createContext, type ReactNode, useContext, useState } from 'react'
 import { Link } from 'react-router'
 import { useProject } from '../hooks/useData'
 import type { Evidence, EvidenceItem, EvidenceReport, Hypothesis, Investigation as Run } from '../types'
 import { dateTime, metricName, metricValue, time } from '../utils/format'
-import { Empty, LevelTag, Loading, Result, Tag } from './ui'
+import { Empty, LevelTag, Result, Tag } from './ui'
 
 const Citation = createContext<{ active: string | null; prefix: string; open: (id: string) => void }>({
   active: null,
@@ -25,7 +26,7 @@ function Cite({ ids }: { ids: string[] }) {
           aria-label={`Show evidence ${id}`}
           className={clsx(
             'rounded border px-1 font-mono text-[11px] leading-4 transition-colors',
-            active === id ? 'border-accent bg-accent text-page' : 'border-line bg-raised text-[#8aa5ff] hover:border-accent',
+            active === id ? 'border-accent bg-accent text-page' : 'border-line bg-raised text-accent hover:border-accent',
           )}
         >
           {id}
@@ -44,11 +45,11 @@ function HypothesisView({ result, model }: { result: Hypothesis; model: string |
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-        <span className="inline-flex items-center gap-1.5 text-ai">
+        <span className="inline-flex items-center gap-1.5 text-aitext">
           <Sparkles size={13} aria-hidden />
           AI hypothesis, not a confirmed cause
         </span>
-        <span className="text-soft">{model}</span>
+        <span className="readout text-soft">{model}</span>
       </div>
       <Heading>{enough ? 'Probable cause' : 'Not enough evidence for a cause'}</Heading>
       <p className="border-l-2 border-ai pl-3 text-[15px]">
@@ -195,9 +196,9 @@ function EvidenceRow({ item, evidence }: { item: EvidenceItem; evidence: Evidenc
   return (
     <li
       id={`${prefix}${item.id}`}
-      className={clsx('flex gap-3 px-4 py-2.5 text-[13px]', active === item.id && 'flash bg-accent/10 shadow-[inset_2px_0_#537bff]')}
+      className={clsx('flex gap-3 px-4 py-2.5 text-[13px]', active === item.id && 'flash bg-accent/10 shadow-[inset_2px_0_#4d9eff]')}
     >
-      <span className="w-8 shrink-0 font-mono text-xs leading-5 text-[#8aa5ff]">{item.id}</span>
+      <span className="w-8 shrink-0 font-mono text-xs leading-5 text-accent">{item.id}</span>
       <div className="min-w-0 flex-1">
         {item.kind === 'metric' && (
           <>
@@ -222,7 +223,7 @@ function EvidenceRow({ item, evidence }: { item: EvidenceItem; evidence: Evidenc
               </span>
             </p>
             <p className="mt-0.5 font-mono text-xs break-words">{item.example ?? item.template}</p>
-            <Link className="text-xs text-[#8aa5ff] hover:underline" to={`/logs?group=${item.log_group_id}&${range}`}>
+            <Link className="text-xs text-accent hover:underline" to={`/telemetry?group=${item.log_group_id}&${range}`}>
               Open these logs
             </Link>
           </>
@@ -267,10 +268,12 @@ function EvidenceRow({ item, evidence }: { item: EvidenceItem; evidence: Evidenc
 }
 
 /** The claim on the left, the evidence on the right. Choosing a citation opens its source. */
-export function InvestigationView({ run, stacked }: { run: Run; stacked?: boolean }) {
+export function InvestigationView({ run, stacked, onOpen }: { run: Run; stacked?: boolean; onOpen?: (item: EvidenceItem, evidence: Evidence) => void }) {
   const [active, setActive] = useState<string | null>(null)
   const prefix = `ev-${run.id}-`
   const open = (id: string) => {
+    const item = run.evidence?.items.find((i) => i.id === id)
+    if (item && run.evidence) onOpen?.(item, run.evidence)
     setActive(null)
     requestAnimationFrame(() => {
       setActive(id)
@@ -280,12 +283,12 @@ export function InvestigationView({ run, stacked }: { run: Run; stacked?: boolea
   if (run.status === 'queued' || run.status === 'running') {
     return (
       <div className="p-4">
-        <p className="mb-3 text-[13px] text-soft" role="status">
+        <Progress run={run} />
+        <p className="mt-3 text-[13px] text-soft" role="status">
           {run.status === 'queued'
             ? 'Waiting a moment, so the evidence shows how the failure spreads.'
             : 'Collecting evidence and checking the answer.'}
         </p>
-        <Loading lines={5} />
       </div>
     )
   }
@@ -295,7 +298,7 @@ export function InvestigationView({ run, stacked }: { run: Run; stacked?: boolea
   const { evidence } = run
   return (
     <Citation.Provider value={{ active, prefix, open }}>
-      <div className={clsx('grid', !stacked && 'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]')}>
+      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }} className={clsx('grid', !stacked && 'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]')}>
         <div className="p-4">
           {run.mode === 'ai' ? (
             <HypothesisView result={run.result} model={run.model} />
@@ -308,27 +311,45 @@ export function InvestigationView({ run, stacked }: { run: Run; stacked?: boolea
             Evidence from {time(evidence.window.start)} to {time(evidence.window.end)}
             {evidence.items_dropped > 0 && `. ${evidence.items_dropped} less useful items were left out`}
           </h3>
-          <ul className={clsx('divide-y divide-line overflow-y-auto', stacked ? 'max-h-96' : 'max-h-[44rem]')} tabIndex={0} aria-label="Evidence">
+          <ul className={clsx('divide-y divide-line overflow-y-auto', stacked ? '' : 'max-h-[44rem]')} tabIndex={0} aria-label="Evidence">
             {evidence.items.map((item) => (
               <EvidenceRow key={item.id} item={item} evidence={evidence} />
             ))}
           </ul>
         </div>
-      </div>
+      </motion.div>
     </Citation.Provider>
   )
 }
 
-export function InvestigationById({ id, stacked }: { id: string; stacked?: boolean }) {
+/** Only the steps the server reports. The sweep says "working", never how much is left. */
+export function Progress({ run }: { run: Pick<Run, 'status' | 'mode'> }) {
+  const at = { queued: 0, running: 1, completed: 3, failed: 1 }[run.status]
+  const steps = ['Queued', 'Evidence and checks', run.mode === 'ai' ? 'AI hypothesis' : 'Report']
+  return (
+    <ol className="flex gap-1" aria-label="Progress">
+      {steps.map((name, i) => (
+        <li key={name} className="flex-1" aria-current={i === at ? 'step' : undefined}>
+          <span className={clsx('relative block h-0.5 overflow-hidden', i < at ? (run.mode === 'evidence_only' ? 'bg-accent' : 'bg-ai') : 'bg-line')}>
+            {i === at && run.status !== 'failed' && <span className="sweep absolute inset-y-0 w-1/4 bg-ai" />}
+          </span>
+          <span className={clsx('mt-1.5 block text-xs', i <= at ? 'text-ink' : 'text-soft')}>{name}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function InvestigationById({ id, stacked, onOpen }: { id: string; stacked?: boolean; onOpen?: (item: EvidenceItem, evidence: Evidence) => void }) {
   const run = useProject<Run>('investigations', `investigations/${id}`)
-  return <Result query={run}>{(data) => <InvestigationView run={data} stacked={stacked} />}</Result>
+  return <Result query={run}>{(data) => <InvestigationView run={data} stacked={stacked} onOpen={onOpen} />}</Result>
 }
 
 export const OutcomeTag = ({ mode, status }: { mode: string | null; status: string }) =>
   status !== 'completed' ? (
     <span className="text-xs text-soft">{status[0].toUpperCase() + status.slice(1)}</span>
   ) : mode === 'ai' ? (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-ai">
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-aitext">
       <Sparkles size={13} aria-hidden />
       AI hypothesis
     </span>

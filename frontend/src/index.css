@@ -1,26 +1,35 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-page: #090b10;
-  --color-side: #10141d;
-  --color-panel: #151a24;
-  --color-raised: #1b2130;
-  --color-line: #252c3a;
-  --color-edge: #6b7689; /* Input borders: 3:1 or better on every surface. */
-  --color-ink: #f5f7fc;
-  --color-soft: #9aa4b5;
-  --color-accent: #537bff;
-  --color-ai: #a78bfa;
-  --color-bad: #f87171;
-  --color-warn: #fbbf24;
-  --color-good: #34d399;
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-display: 'Geist Variable', 'Inter Variable', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-page: #07090d;
+  --color-side: #0a101a;
+  --color-panel: #101722;
+  --color-raised: #151e2b;
+  --color-line: #1e2a3a;
+  --color-edge: #64748b; /* Input borders: 3:1 or better on every surface. */
+  --color-ink: #eef4fc;
+  --color-soft: #9aabc0;
+  --color-accent: #4d9eff; /* Live infrastructure, and everything you can act on. */
+  --color-live: #55e5ff;
+  --color-ai: #9875ff; /* Only for AI results. */
+  --color-aitext: #b49bff;
+  --color-bad: #ff5368;
+  --color-warn: #f2b85b;
+  --color-good: #35d6a0;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-display: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --header: 3.25rem;
 }
 
 :root {
   color-scheme: dark;
+  scrollbar-color: #2b3a4f transparent;
+  scrollbar-width: thin;
 }
 body {
   background: var(--color-page);
@@ -29,10 +38,6 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-}
-h1,
-h2 {
-  font-family: var(--font-display);
 }
 button,
 select {
@@ -48,6 +53,23 @@ button:disabled {
 .num {
   font-variant-numeric: tabular-nums;
 }
+/* Small technical labels, as on an instrument panel. */
+.tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-soft);
+}
+.readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+/* Panels that float over the scene stay readable without a blur, which would cost GPU time. */
+.over {
+  background: color-mix(in srgb, var(--color-side) 88%, transparent);
+}
 .recharts-wrapper :focus {
   outline: none;
 }
@@ -59,11 +81,23 @@ button:disabled {
 .flash {
   animation: flash 1.2s ease-out;
 }
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+.sweep {
+  animation: sweep 1.6s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

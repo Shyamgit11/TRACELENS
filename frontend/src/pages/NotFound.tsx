@@ -3,8 +3,8 @@ import { Empty } from '../components/ui'
 
 export const NotFound = () => (
   <Empty title="There is no page at this address">
-    <Link to="/" className="text-[#8aa5ff] hover:underline">
-      Go to the dashboard
+    <Link to="/" className="text-accent hover:underline">
+      Go to the command centre
     </Link>
   </Empty>
 )

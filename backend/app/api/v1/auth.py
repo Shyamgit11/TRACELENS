@@ -1,15 +1,17 @@
+import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, Response, status
+from fastapi import APIRouter, Cookie, Depends, Header, Response, status
 
 from app.api.deps import SessionDep, UserDep, limit_auth
 from app.core.config import get_settings
-from app.schemas.identity import LoginIn, MeOut, RegisterIn, SessionOut
+from app.schemas.identity import LoginIn, MeOut, RegisterIn, SessionOut, SignInOut
 from app.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 COOKIE = "tracelens_refresh"
 RefreshCookie = Annotated[str | None, Cookie(alias=COOKIE)]
+Agent = Annotated[str | None, Header(alias="User-Agent", include_in_schema=False)]
 
 
 def _set_cookie(response: Response, token: str) -> None:
@@ -27,22 +29,28 @@ def _set_cookie(response: Response, token: str) -> None:
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, dependencies=[Depends(limit_auth)])
-def register(data: RegisterIn, response: Response, session: SessionDep) -> SessionOut:
-    out, token = AuthService(session).register(data)
+def register(
+    data: RegisterIn, response: Response, session: SessionDep, agent: Agent = None
+) -> SessionOut:
+    out, token = AuthService(session, agent).register(data)
     _set_cookie(response, token)
     return out
 
 
 @router.post("/login", dependencies=[Depends(limit_auth)])
-def login(data: LoginIn, response: Response, session: SessionDep) -> SessionOut:
-    out, token = AuthService(session).login(data)
+def login(
+    data: LoginIn, response: Response, session: SessionDep, agent: Agent = None
+) -> SessionOut:
+    out, token = AuthService(session, agent).login(data)
     _set_cookie(response, token)
     return out
 
 
 @router.post("/refresh", dependencies=[Depends(limit_auth)])
-def refresh(response: Response, session: SessionDep, token: RefreshCookie = None) -> SessionOut:
-    out, new = AuthService(session).refresh(token)
+def refresh(
+    response: Response, session: SessionDep, token: RefreshCookie = None, agent: Agent = None
+) -> SessionOut:
+    out, new = AuthService(session, agent).refresh(token)
     _set_cookie(response, new)
     return out
 
@@ -56,3 +64,16 @@ def logout(response: Response, session: SessionDep, token: RefreshCookie = None)
 @router.get("/me")
 def me(user: UserDep, session: SessionDep) -> MeOut:
     return AuthService(session).me(user)
+
+
+@router.get("/sessions")
+def list_sessions(
+    user: UserDep, session: SessionDep, token: RefreshCookie = None
+) -> list[SignInOut]:
+    """Every browser that is signed in to your account."""
+    return AuthService(session).sessions(user, token)
+
+
+@router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+def end_session(user: UserDep, session_id: uuid.UUID, session: SessionDep) -> None:
+    AuthService(session).end_session(user, session_id)

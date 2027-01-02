@@ -19,7 +19,7 @@ export function Button({ tone = 'plain', className, ...props }: ButtonProps) {
       type="button"
       className={clsx(
         'inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors disabled:opacity-50',
-        tone === 'primary' && 'bg-accent text-page enabled:hover:bg-[#6f91ff]',
+        tone === 'primary' && 'bg-accent text-page enabled:hover:bg-[#7ab7ff]',
         tone === 'plain' && 'border border-line bg-raised enabled:hover:border-edge',
         tone === 'quiet' && 'text-soft enabled:hover:bg-raised enabled:hover:text-ink',
         tone === 'danger' && 'border border-bad/40 text-bad enabled:hover:bg-bad/10',
@@ -70,10 +70,10 @@ export function Panel({
   flush?: boolean
 }) {
   return (
-    <section className={clsx('min-w-0 rounded-lg border border-line bg-panel', className)}>
+    <section className={clsx('min-w-0 border border-line bg-side', className)}>
       {title && (
         <header className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-1.5">
-          <h2 className="text-[13px] font-medium">{title}</h2>
+          <h2 className="text-sm font-medium">{title}</h2>
           {aside && <div className="flex items-center gap-2 text-xs text-soft">{aside}</div>}
         </header>
       )}
@@ -82,11 +82,26 @@ export function Panel({
   )
 }
 
+export const Page = ({ children }: { children: ReactNode }) => <div className="mx-auto w-full max-w-[1680px] p-4 lg:p-6">{children}</div>
+
+/** A region of a workspace: a label, then content, separated from the next by a hairline. */
+export function Region({ title, aside, children, className }: { title: ReactNode; aside?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={clsx('border-b border-line last:border-b-0', className)}>
+      <header className="flex min-h-9 items-center justify-between gap-2 px-4 pt-2.5 pb-1">
+        <h2 className="text-[13px] font-medium">{title}</h2>
+        {aside && <div className="text-xs text-soft">{aside}</div>}
+      </header>
+      {children}
+    </section>
+  )
+}
+
 export function PageHeader({ title, note, actions }: { title: ReactNode; note?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-lg leading-tight font-medium">{title}</h1>
+        <h1 className="text-xl leading-tight font-medium tracking-[-0.015em]">{title}</h1>
         {note && <p className="mt-1 max-w-2xl text-[13px] text-soft">{note}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -100,7 +115,8 @@ const tones = {
   warn: 'text-warn',
   good: 'text-good',
   soft: 'text-soft',
-  accent: 'text-[#8aa5ff]',
+  accent: 'text-accent',
+  live: 'text-live',
 }
 export function Tag({ tone, icon: Icon, children }: { tone: keyof typeof tones; icon: typeof Check; children: ReactNode }) {
   return (
@@ -252,7 +268,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
       ref={ref}
       onClose={onClose}
       aria-label={title}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-line bg-panel p-0 text-ink backdrop:bg-black/65"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] border border-line bg-side p-0 text-ink backdrop:bg-black/65"
     >
       <header className="flex items-center justify-between border-b border-line px-4 py-2.5">
         <h2 className="font-medium">{title}</h2>

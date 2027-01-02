@@ -1,9 +1,9 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import EmailStr, Field, StringConstraints
 
 from app.models.identity import Role
-from app.schemas.common import AwareDatetime, In, Name, Out, datetime, uuid
+from app.schemas.common import AwareDatetime, In, Name, Out, UserRef, datetime, uuid
 
 Password = Annotated[str, StringConstraints(min_length=10, max_length=128, strip_whitespace=False)]
 
@@ -41,6 +41,26 @@ class SessionOut(MeOut):
     access_token: str
     token_type: Literal["bearer"] = "bearer"  # noqa: S105
     expires_in: int
+
+
+class SignInOut(Out):
+    """One signed-in browser. The ID names the sign-in and is not a credential."""
+
+    id: uuid.UUID
+    user_agent: str | None
+    signed_in_at: datetime
+    last_used_at: datetime
+    current: bool
+
+
+class AuditOut(Out):
+    id: uuid.UUID
+    action: str
+    target: str
+    data: dict[str, Any]
+    actor: UserRef | None
+    request_id: str | None
+    created_at: datetime
 
 
 class ProjectIn(In):

@@ -51,8 +51,14 @@ class Anomaly(UuidPk, Base):
     last_seen_at: Mapped[datetime]
     hits: Mapped[int] = mapped_column(default=1)
     is_simulated: Mapped[bool] = mapped_column(default=False)
+    # What a person decided about this detection. It measures the detector; it does not train it.
+    verdict: Mapped[str | None] = mapped_column(String(16))
+    verdict_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
     service: Mapped[Service] = relationship()
     __table_args__ = (
+        CheckConstraint("verdict IN ('real','false_alarm')", name="verdict"),
         Index(None, "service_id", "detected_at"),
         Index(None, "project_id", "detected_at"),
     )
@@ -143,7 +149,10 @@ class Investigation(UuidPk, Created, Base):
     tokens_in: Mapped[int | None]
     tokens_out: Mapped[int | None]
     duration_ms: Mapped[int | None]
+    started_at: Mapped[datetime | None]
     completed_at: Mapped[datetime | None]
+    # Times the recovery job had to send this run to a worker again.
+    redeliveries: Mapped[int] = mapped_column(default=0, server_default="0")
     incident: Mapped[Incident] = relationship()
     __table_args__ = (
         Index(None, "incident_id", "created_at"),

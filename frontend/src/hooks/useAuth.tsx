@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       unreachable,
       project,
       canEdit: project !== null && project.role !== 'viewer',
-      isAdmin: project?.role === 'admin',
+      isAdmin: project?.role === 'admin' || project?.role === 'owner',
       selectProject(id) {
         setProjectId(id)
         try {

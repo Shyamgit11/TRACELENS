@@ -13,3 +13,4 @@ dist-ssr/
 *.tsbuildinfo
 celerybeat-schedule*
 .DS_Store
+backups/

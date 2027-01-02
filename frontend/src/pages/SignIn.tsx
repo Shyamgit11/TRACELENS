@@ -17,13 +17,13 @@ export function SignIn({ mode }: { mode: 'login' | 'register' }) {
     submit.mutate(Object.fromEntries(new FormData(event.currentTarget)))
   }
   return (
-    <main className="grid min-h-dvh place-items-center p-4">
+    <main className="grid min-h-dvh place-items-center bg-[radial-gradient(60%_60%_at_50%_40%,#0d1828,#07090d)] p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-2.5">
           <Mark size={28} />
           <h1 className="text-xl font-medium">{register ? 'Create your account' : 'Sign in to TraceLens'}</h1>
         </div>
-        <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-line bg-panel p-5">
+        <form onSubmit={onSubmit} className="space-y-4 border border-line bg-side p-5">
           {register && (
             <Field label="Name">
               <Input name="name" required maxLength={100} autoComplete="name" />
@@ -47,7 +47,7 @@ export function SignIn({ mode }: { mode: 'login' | 'register' }) {
         </form>
         <p className="mt-4 text-center text-[13px] text-soft">
           {register ? 'Already registered? ' : 'New here? '}
-          <Link to={register ? '/login' : '/register'} state={state} onClick={() => submit.reset()} className="text-[#8aa5ff] hover:underline">
+          <Link to={register ? '/login' : '/register'} state={state} onClick={() => submit.reset()} className="text-accent hover:underline">
             {register ? 'Sign in' : 'Create an account'}
           </Link>
         </p>

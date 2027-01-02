@@ -62,6 +62,9 @@ class InvestigationOut(Out):
     prompt_version: str | None
     tokens_in: int | None
     tokens_out: int | None
+    cost_usd: float | None
+    redeliveries: int
     duration_ms: int | None
     created_at: datetime
+    started_at: datetime | None
     completed_at: datetime | None

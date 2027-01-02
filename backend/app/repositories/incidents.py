@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Row, delete, exists, func, or_, select
+from sqlalchemy import Row, and_, delete, exists, func, or_, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, joinedload
 
@@ -254,6 +254,58 @@ class IncidentRepository:
             query = query.where(Investigation.project_id == project_id)
         return self.session.scalar(query)
 
+    def claim_investigation(
+        self, investigation_id: uuid.UUID, lost_before: datetime
+    ) -> Investigation | None:
+        """Lock a run that is waiting, or whose worker disappeared."""
+        return self.session.scalar(
+            select(Investigation)
+            .where(
+                Investigation.id == investigation_id,
+                or_(
+                    Investigation.status == "queued",
+                    and_(Investigation.status == "running", Investigation.started_at < lost_before),
+                ),
+            )
+            .with_for_update(skip_locked=True)
+        )
+
+    def lost_investigations(
+        self, queued_before: datetime, running_before: datetime
+    ) -> list[Investigation]:
+        return list(
+            self.session.scalars(
+                select(Investigation)
+                .where(
+                    or_(
+                        and_(
+                            Investigation.status == "queued",
+                            Investigation.created_at < queued_before,
+                        ),
+                        and_(
+                            Investigation.status == "running",
+                            func.coalesce(Investigation.started_at, Investigation.created_at)
+                            < running_before,
+                        ),
+                    )
+                )
+                .with_for_update(skip_locked=True)
+            )
+        )
+
+    def uninvestigated(self, since: datetime, before: datetime) -> list[Incident]:
+        """Detected incidents whose first investigation was never stored."""
+        return list(
+            self.session.scalars(
+                select(Incident).where(
+                    Incident.source == "detector",
+                    Incident.created_at >= since,
+                    Incident.created_at < before,
+                    ~exists().where(Investigation.incident_id == Incident.id),
+                )
+            )
+        )
+
     def investigations(
         self, project_id: uuid.UUID, incident_id: uuid.UUID | None, limit: int
     ) -> list[Investigation]:
@@ -299,6 +351,26 @@ class IncidentRepository:
     def memory_for(self, incident_id: uuid.UUID) -> IncidentMemory | None:
         return self.session.scalar(
             select(IncidentMemory).where(IncidentMemory.incident_id == incident_id)
+        )
+
+    def memories(self, project_id: uuid.UUID, limit: int) -> list[IncidentMemory]:
+        return list(
+            self.session.scalars(
+                select(IncidentMemory)
+                .where(IncidentMemory.project_id == project_id)
+                .order_by(IncidentMemory.occurred_at.desc())
+                .limit(limit)
+            )
+        )
+
+    def verdicts(self, project_id: uuid.UUID, hits: int) -> list[Row[tuple[str, str | None, int]]]:
+        """Confirmed detections per method and verdict."""
+        return list(
+            self.session.execute(
+                select(Anomaly.method, Anomaly.verdict, func.count())
+                .where(Anomaly.project_id == project_id, Anomaly.hits >= hits)
+                .group_by(Anomaly.method, Anomaly.verdict)
+            )
         )
 
     def nearest_memories(

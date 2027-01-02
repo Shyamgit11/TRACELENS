@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.ai.memory import MemoryService
+from app.core.config import get_settings
 from app.core.errors import AppError, Conflict, NotFound
 from app.core.redis import publish
 from app.models.identity import User
@@ -23,6 +24,7 @@ from app.schemas.incident import (
     IncidentOut,
     IncidentPatch,
     MemoryIn,
+    Pattern,
 )
 from app.services.topology import connected_services
 
@@ -43,8 +45,15 @@ LABELS = {
 
 
 def anomaly_out(a: Anomaly) -> AnomalyOut:
-    fields = {k: getattr(a, k) for k in AnomalyOut.model_fields if k != "service"}
-    return AnomalyOut(service=a.service.name, **fields)
+    fields = {k: getattr(a, k) for k in AnomalyOut.model_fields if k not in ("service", "pattern")}
+    return AnomalyOut(service=a.service.name, pattern=pattern_of(a), **fields)
+
+
+def pattern_of(a: Anomaly, now: datetime | None = None) -> Pattern:
+    if a.hits >= get_settings().hits_to_open_incident:
+        return "severe" if a.severity in ("high", "critical") else "sustained"
+    ended = (now or datetime.now(UTC)) - a.last_seen_at > timedelta(seconds=90)
+    return "spike" if ended else "developing"
 
 
 def incident_out(i: Incident) -> IncidentOut:

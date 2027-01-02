@@ -112,3 +112,32 @@ class EventOut(Out):
     severity: str | None = None
     incident_id: uuid.UUID | None = None
     is_simulated: bool = False
+
+
+class HeatmapRow(Out):
+    ts: datetime
+    counts: list[int]
+
+
+class HeatmapOut(Out):
+    """Requests per latency bucket. `bounds_ms` are upper bounds; the last bucket has none."""
+
+    step_seconds: int
+    bounds_ms: list[float]
+    rows: list[HeatmapRow]
+
+
+class PipelineOut(Out):
+    """Whether TraceLens itself is working. Health is only current while detection runs."""
+
+    detection: Literal["running", "late", "never_ran"]
+    last_detection_at: datetime | None
+    live_updates: bool
+    ai: Literal["configured", "off"]
+
+
+class DetectorQuality(Out):
+    method: str
+    confirmed: int
+    reviewed: int
+    false_alarms: int

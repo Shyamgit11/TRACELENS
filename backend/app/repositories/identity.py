@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session, joinedload
 
-from app.models.identity import ApiKey, Project, ProjectMember, RefreshToken, Role, User
+from app.models.identity import ApiKey, AuditEvent, Project, ProjectMember, RefreshToken, Role, User
 
 
 class IdentityRepository:
@@ -45,13 +45,13 @@ class IdentityRepository:
             select(Project).where(Project.id == project_id).with_for_update()
         ).scalar_one()
 
-    def admin_count(self, project_id: uuid.UUID) -> int:
+    def owner_count(self, project_id: uuid.UUID) -> int:
         return (
             self.session.scalar(
                 select(func.count())
                 .select_from(ProjectMember)
                 .where(
-                    ProjectMember.project_id == project_id, ProjectMember.role == Role.ADMIN.value
+                    ProjectMember.project_id == project_id, ProjectMember.role == Role.OWNER.value
                 )
             )
             or 0
@@ -67,6 +67,37 @@ class IdentityRepository:
             update(RefreshToken)
             .where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
             .values(revoked_at=now)
+        )
+
+    def sessions(self, user_id: uuid.UUID, now: datetime) -> list[tuple[RefreshToken, datetime]]:
+        """The live token of every sign-in, with the time of that sign-in."""
+        started = (
+            select(RefreshToken.family_id, func.min(RefreshToken.created_at).label("at"))
+            .where(RefreshToken.user_id == user_id)
+            .group_by(RefreshToken.family_id)
+            .subquery()
+        )
+        rows = self.session.execute(
+            select(RefreshToken, started.c.at)
+            .join(started, started.c.family_id == RefreshToken.family_id)
+            .where(
+                RefreshToken.user_id == user_id,
+                RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > now,
+            )
+            .order_by(RefreshToken.created_at.desc())
+        )
+        return [(token, at) for token, at in rows]
+
+    def audit_events(self, project_id: uuid.UUID, limit: int) -> list[AuditEvent]:
+        return list(
+            self.session.scalars(
+                select(AuditEvent)
+                .where(AuditEvent.project_id == project_id)
+                .options(joinedload(AuditEvent.actor))
+                .order_by(AuditEvent.created_at.desc())
+                .limit(limit)
+            )
         )
 
     def purge_tokens(self, before: datetime) -> None:

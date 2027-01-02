@@ -3,6 +3,7 @@ authorisation and filtering live in one place."""
 
 import asyncio
 import contextlib
+from collections import Counter
 
 import redis.asyncio as aioredis
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -12,9 +13,15 @@ from app.api.deps import ViewerDep
 from app.core.config import get_settings
 from app.core.redis import channel, get_redis
 from app.core.security import digest, new_secret
+from app.core.telemetry import LIVE_CONNECTIONS
 
 router = APIRouter(tags=["Live updates"])
 TICKET_SECONDS = 30
+# The browser treats a silent socket as broken, so a quiet project still sends something.
+PING_SECONDS = 20
+# Then the browser asks for a new ticket, which checks again that the person is still a member.
+MAX_AGE_SECONDS = 30 * 60
+_open: Counter[str] = Counter()
 
 
 class TicketOut(BaseModel):
@@ -34,14 +41,22 @@ def create_ticket(project_id: ViewerDep) -> TicketOut:
 @router.websocket("/live")
 async def live(socket: WebSocket, ticket: str = "") -> None:
     client = aioredis.from_url(get_settings().redis_url, decode_responses=True)
+    counted: str | None = None
     try:
-        project_id = await client.getdel(f"ticket:{digest(ticket)}")
-        if project_id is None:
+        found = await client.getdel(f"ticket:{digest(ticket)}")
+        project_id = str(found)
+        if found is None:
             await socket.close(code=4401, reason="The ticket is invalid or was already used")
             return
+        if _open[project_id] >= get_settings().max_live_connections:
+            await socket.close(code=4429, reason="Too many live connections for this project")
+            return
         await socket.accept()
+        _open[project_id] += 1
+        LIVE_CONNECTIONS.inc()
+        counted = project_id
         async with client.pubsub() as pubsub:
-            await pubsub.subscribe(channel(str(project_id)))
+            await pubsub.subscribe(channel(project_id))
             await socket.send_text('{"topic":"ready"}')
 
             async def forward() -> None:
@@ -53,12 +68,29 @@ async def live(socket: WebSocket, ticket: str = "") -> None:
                 while True:
                     await socket.receive_text()  # Raises when the browser leaves.
 
-            tasks = [asyncio.create_task(forward()), asyncio.create_task(watch())]
-            _, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            async def ping() -> None:
+                while True:
+                    await asyncio.sleep(PING_SECONDS)
+                    await socket.send_text('{"topic":"ping"}')
+
+            tasks = [asyncio.create_task(job()) for job in (forward, watch, ping)]
+            _, pending = await asyncio.wait(
+                tasks, return_when=asyncio.FIRST_COMPLETED, timeout=MAX_AGE_SECONDS
+            )
             for task in pending:
                 task.cancel()
             for task in tasks:
-                with contextlib.suppress(asyncio.CancelledError, WebSocketDisconnect, RuntimeError):
+                with contextlib.suppress(
+                    asyncio.CancelledError, WebSocketDisconnect, RuntimeError, aioredis.RedisError
+                ):
                     await task
+            with contextlib.suppress(RuntimeError):  # Already closed by the browser.
+                await socket.close(code=1012)
+    except aioredis.RedisError:
+        with contextlib.suppress(RuntimeError):
+            await socket.close(code=1013, reason="Live updates are unavailable")
     finally:
+        if counted:
+            _open[counted] -= 1
+            LIVE_CONNECTIONS.dec()
         await client.aclose()

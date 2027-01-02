@@ -19,7 +19,8 @@ case "${1:-}" in
     fi
     TRACELENS_API_KEY=$(cat "$RUN/api-key"); export TRACELENS_API_KEY
     start api backend uvicorn app.main:app --port 8000
-    start worker backend celery -A app.workers.celery_app worker --concurrency 2
+    start worker backend celery -A app.workers.celery_app worker -Q detection -n detection@%h --concurrency 2
+    start investigator backend celery -A app.workers.celery_app worker -Q investigations -n investigations@%h --concurrency 2
     start beat backend celery -A app.workers.celery_app beat --schedule "/tmp/tracelens-beat"
     sleep 4
     port=9101

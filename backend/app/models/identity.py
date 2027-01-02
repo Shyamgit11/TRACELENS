@@ -1,8 +1,10 @@
 import uuid
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, Created, UuidPk
@@ -12,10 +14,11 @@ class Role(StrEnum):
     VIEWER = "viewer"
     ENGINEER = "engineer"
     ADMIN = "admin"
+    OWNER = "owner"
 
     @property
     def rank(self) -> int:
-        return ("viewer", "engineer", "admin").index(self.value)
+        return ("viewer", "engineer", "admin", "owner").index(self.value)
 
 
 class User(UuidPk, Created, Base):
@@ -37,6 +40,7 @@ class RefreshToken(UuidPk, Created, Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime]
     revoked_at: Mapped[datetime | None]
+    user_agent: Mapped[str | None] = mapped_column(String(200))
 
 
 class Project(UuidPk, Created, Base):
@@ -56,7 +60,9 @@ class ProjectMember(Created, Base):
     role: Mapped[str] = mapped_column(String(16))
     user: Mapped[User] = relationship()
     project: Mapped[Project] = relationship()
-    __table_args__ = (CheckConstraint("role IN ('viewer','engineer','admin')", name="role"),)
+    __table_args__ = (
+        CheckConstraint("role IN ('viewer','engineer','admin','owner')", name="role"),
+    )
 
 
 class ApiKey(UuidPk, Created, Base):
@@ -71,3 +77,17 @@ class ApiKey(UuidPk, Created, Base):
     revoked_at: Mapped[datetime | None]
     last_used_at: Mapped[datetime | None]
     __table_args__ = (UniqueConstraint("prefix"),)
+
+
+class AuditEvent(UuidPk, Created, Base):
+    """Who changed access to a project. Written in the same transaction as the change itself."""
+
+    __tablename__ = "audit_events"
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    action: Mapped[str] = mapped_column(String(40))
+    target: Mapped[str] = mapped_column(String(320))
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    request_id: Mapped[str | None] = mapped_column(String(64))
+    actor: Mapped[User | None] = relationship()
+    __table_args__ = (Index(None, "project_id", "created_at"),)

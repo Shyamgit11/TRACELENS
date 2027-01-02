@@ -1,32 +1,39 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import clsx from 'clsx'
 import { Check, Copy } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
-import { Button, Dialog, Empty, Field, FormError, Input, PageHeader, Panel, Result, Select, td, th } from '../components/ui'
+import { Button, Dialog, Empty, Field, FormError, Input, Page, PageHeader, Panel, Result, Select, td, th } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { useChange, useProject } from '../hooks/useData'
 import { api } from '../services/api'
-import type { ApiKey, ApiKeyCreated, Member, Project, Role } from '../types'
+import type { ApiKey, ApiKeyCreated, Audit, Member, Project, Role, SignIn } from '../types'
 import { ago, dateTime } from '../utils/format'
 
 export default function Settings() {
   const { project, isAdmin } = useAuth()
   return (
-    <>
-      <PageHeader title="Settings" note={isAdmin ? undefined : 'Only admins can change members and API keys.'} />
-      <div className="max-w-4xl space-y-4">
-        {isAdmin && <ApiKeys />}
-        <Members />
-        <NewProject current={project?.name ?? ''} />
+    <Page>
+      <PageHeader title="Settings" note={isAdmin ? undefined : 'Only owners and admins can change members and API keys.'} />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="space-y-5">
+          {isAdmin && <ApiKeys />}
+          <Members />
+          <NewProject current={project?.name ?? ''} />
+        </div>
+        <div className="space-y-5">
+          <SignIns />
+          {isAdmin && <AuditLog />}
+        </div>
       </div>
-    </>
+    </Page>
   )
 }
 
 function ApiKeys() {
   const keys = useProject<ApiKey[]>('api-keys', 'api-keys')
-  const create = useChange<object, ApiKeyCreated>('POST', 'api-keys', ['api-keys'])
-  const revoke = useChange<string>('DELETE', (id) => `api-keys/${id}`, ['api-keys'])
+  const create = useChange<object, ApiKeyCreated>('POST', 'api-keys', ['api-keys', 'audit'])
+  const revoke = useChange<string>('DELETE', (id) => `api-keys/${id}`, ['api-keys', 'audit'])
+  const rotate = useChange<string, ApiKeyCreated>('POST', (id) => `api-keys/${id}/rotate`, ['api-keys', 'audit'])
   const [created, setCreated] = useState<ApiKeyCreated | null>(null)
   const [revoking, setRevoking] = useState<ApiKey | null>(null)
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -71,8 +78,11 @@ function ApiKeys() {
                       <td className={clsx(td, 'font-mono text-xs leading-5')}>tl_{k.prefix}</td>
                       <td className={td}>{dateTime(k.created_at)}</td>
                       <td className={td}>{ago(k.last_used_at)}</td>
-                      <td className={td}>{k.revoked_at ? 'Revoked' : expired ? 'Expired' : 'Active'}</td>
-                      <td className={clsx(td, 'py-1 text-right')}>{!k.revoked_at && <Button tone="quiet" onClick={() => setRevoking(k)}>Revoke</Button>}</td>
+                      <td className={td}>{k.revoked_at ? 'Revoked' : expired ? 'Expired' : k.expires_at ? `Until ${dateTime(k.expires_at).slice(0, -3)}` : 'Active'}</td>
+                      <td className={clsx(td, 'py-1 text-right whitespace-nowrap')}>
+                        {!k.revoked_at && !expired && <Button tone="quiet" title="Get a new key. This one keeps working for 24 hours." disabled={rotate.isPending} onClick={() => rotate.mutate(k.id, { onSuccess: setCreated })}>Rotate</Button>}
+                        {!k.revoked_at && <Button tone="quiet" onClick={() => setRevoking(k)}>Revoke</Button>}
+                      </td>
                     </tr>
                   )
                 })}
@@ -114,11 +124,12 @@ function KeyDialog({ created, onClose }: { created: ApiKeyCreated; onClose: () =
 }
 
 function Members() {
-  const { isAdmin, me, reload } = useAuth()
+  const { isAdmin, me, project, reload } = useAuth()
+  const isOwner = project?.role === 'owner'
   const members = useProject<Member[]>('members', 'members')
-  const add = useChange<object>('POST', 'members', ['members'])
-  const role = useChange<{ id: string; role: Role }>('PATCH', ({ id }) => `members/${id}`, ['members'])
-  const remove = useChange<string>('DELETE', (id) => `members/${id}`, ['members'])
+  const add = useChange<object>('POST', 'members', ['members', 'audit'])
+  const role = useChange<{ id: string; role: Role }>('PATCH', ({ id }) => `members/${id}`, ['members', 'audit'])
+  const remove = useChange<string>('DELETE', (id) => `members/${id}`, ['members', 'audit'])
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget
@@ -136,6 +147,7 @@ function Members() {
               <option value="viewer">Viewer</option>
               <option value="engineer">Engineer</option>
               <option value="admin">Admin</option>
+              {isOwner && <option value="owner">Owner</option>}
             </Select>
           </Field>
           <Button type="submit" disabled={add.isPending}>Add member</Button>
@@ -152,18 +164,91 @@ function Members() {
                   {m.user.id === me?.user.id && <span className="text-soft"> (you)</span>}
                   <span className="block text-soft">{m.user.email}</span>
                 </span>
-                <Select className="w-auto" aria-label={`Role of ${m.user.name}`} disabled={!isAdmin} value={m.role} onChange={(e) => role.mutate({ id: m.user.id, role: e.target.value as Role }, { onSuccess: () => void reload() })}>
+                <Select className="w-auto" aria-label={`Role of ${m.user.name}`} disabled={!isAdmin || (m.role === 'owner' && !isOwner)} value={m.role} onChange={(e) => role.mutate({ id: m.user.id, role: e.target.value as Role }, { onSuccess: () => void reload() })}>
                   <option value="viewer">Viewer</option>
                   <option value="engineer">Engineer</option>
                   <option value="admin">Admin</option>
+                  {(isOwner || m.role === 'owner') && <option value="owner">Owner</option>}
                 </Select>
-                {isAdmin && m.user.id !== me?.user.id && <Button tone="quiet" onClick={() => remove.mutate(m.user.id)}>Remove</Button>}
+                {isAdmin && m.user.id !== me?.user.id && (isOwner || m.role !== 'owner') && <Button tone="quiet" onClick={() => remove.mutate(m.user.id)}>Remove</Button>}
               </li>
             ))}
           </ul>
         )}
       </Result>
-      <p className="border-t border-line px-4 py-3 text-[13px] text-soft">Viewers can read. Engineers can also work on incidents. Admins can also manage members and keys.</p>
+      <p className="border-t border-line px-4 py-3 text-[13px] text-soft">Viewers can read. Engineers can also work on incidents. Admins can also manage members and keys. Only owners can change other owners.</p>
+    </Panel>
+  )
+}
+
+const browserName = (agent: string | null) => {
+  if (!agent) return 'Unknown browser'
+  const browser = /Edg\//.test(agent) ? 'Edge' : /Firefox\//.test(agent) ? 'Firefox' : /Chrome\//.test(agent) ? 'Chrome' : /Safari\//.test(agent) ? 'Safari' : null
+  const system = /Windows/.test(agent) ? 'Windows' : /Android/.test(agent) ? 'Android' : /iPhone|iPad/.test(agent) ? 'iOS' : /Mac OS/.test(agent) ? 'macOS' : /Linux/.test(agent) ? 'Linux' : null
+  return browser ? `${browser}${system ? ` on ${system}` : ''}` : agent.slice(0, 40)
+}
+
+function SignIns() {
+  const sessions = useQuery({ queryKey: ['sessions'], queryFn: () => api<SignIn[]>('GET', '/auth/sessions') })
+  const end = useMutation({
+    mutationFn: async (ids: string[]) => {
+      for (const id of ids) await api('DELETE', `/auth/sessions/${id}`)
+    },
+    onSettled: () => sessions.refetch(),
+  })
+  const others = sessions.data?.filter((s) => !s.current).map((s) => s.id) ?? []
+  return (
+    <Panel title="Where you are signed in" flush aside={others.length > 1 && <button type="button" className="hover:text-ink" disabled={end.isPending} onClick={() => end.mutate(others)}>Sign out all others</button>}>
+      <Result query={sessions} lines={2}>
+        {(list) => (
+          <ul className="max-h-64 divide-y divide-line overflow-y-auto">
+            {[...list].sort((a, b) => Number(b.current) - Number(a.current)).map((s) => (
+              <li key={s.id} className="flex items-center gap-3 px-4 py-2 text-[13px]">
+                <span className="min-w-0 flex-1">
+                  <span className="font-medium">{browserName(s.user_agent)}</span>
+                  <span className="block text-soft">Since {dateTime(s.signed_in_at)}</span>
+                </span>
+                {s.current ? <span className="text-xs text-soft">This browser</span> : <Button tone="quiet" disabled={end.isPending} onClick={() => end.mutate([s.id])}>Sign out</Button>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Result>
+      <div className="border-t border-line px-4 py-2.5 text-xs text-soft">
+        <FormError error={end.error} />
+        Signing out another browser takes effect within 15 minutes.
+      </div>
+    </Panel>
+  )
+}
+
+const ACTION: Record<string, string> = {
+  'project.created': 'created the project',
+  'member.added': 'added',
+  'member.role_changed': 'changed the role of',
+  'member.removed': 'removed',
+  'api_key.created': 'created the key',
+  'api_key.rotated': 'rotated the key',
+  'api_key.revoked': 'revoked the key',
+}
+
+function AuditLog() {
+  const events = useProject<Audit[]>('audit', 'audit')
+  return (
+    <Panel title="Changes to access" flush>
+      <Result query={events} empty={<Empty title="No changes yet">Changes to members and API keys are listed here.</Empty>}>
+        {(list) => (
+          <ol className="max-h-96 divide-y divide-line overflow-y-auto" tabIndex={0} aria-label="Changes to access">
+            {list.map((e) => (
+              <li key={e.id} className="px-4 py-2 text-[13px]">
+                <b className="font-medium">{e.actor?.name ?? 'Former member'}</b> {ACTION[e.action] ?? e.action} {e.target}
+                {e.action === 'member.role_changed' && ` from ${String(e.data.before)} to ${String(e.data.after)}`}
+                <span className="num block text-xs text-soft">{dateTime(e.created_at)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Result>
     </Panel>
   )
 }

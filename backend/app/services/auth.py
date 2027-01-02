@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.errors import Conflict, Forbidden, Unauthorized
+from app.core.errors import Conflict, Forbidden, NotFound, Unauthorized
 from app.core.security import (
     create_access_token,
     digest,
@@ -13,14 +13,24 @@ from app.core.security import (
     new_secret,
     verify_password,
 )
+from app.middleware.rate_limit import check_lockout, clear_failures, record_failure
 from app.models.identity import Project, ProjectMember, RefreshToken, Role, User
 from app.repositories.identity import IdentityRepository
-from app.schemas.identity import LoginIn, MeOut, ProjectOut, RegisterIn, SessionOut, UserOut
+from app.schemas.identity import (
+    LoginIn,
+    MeOut,
+    ProjectOut,
+    RegisterIn,
+    SessionOut,
+    SignInOut,
+    UserOut,
+)
 
 
 class AuthService:
-    def __init__(self, session: Session):
+    def __init__(self, session: Session, user_agent: str | None = None):
         self.session = session
+        self.user_agent = (user_agent or "")[:200] or None
         self.repo = IdentityRepository(session)
 
     def register(self, data: RegisterIn) -> tuple[SessionOut, str]:
@@ -35,16 +45,21 @@ class AuthService:
             self.session.rollback()
             raise Conflict("An account with this email already exists") from exc
         self.session.add(
-            ProjectMember(project_id=project.id, user_id=user.id, role=Role.ADMIN.value)
+            ProjectMember(project_id=project.id, user_id=user.id, role=Role.OWNER.value)
         )
         return self._start(user, uuid.uuid4())
 
     def login(self, data: LoginIn) -> tuple[SessionOut, str]:
+        # Counted per account as well as per address, so spreading guesses over many addresses
+        # does not help. Unknown emails are counted too: the answer must not reveal them.
+        account = digest(data.email.lower())
+        check_lockout(account)
         user = self.repo.user_by_email(data.email)
-        if not verify_password(data.password, user.password_hash if user else None):
+        correct = verify_password(data.password, user.password_hash if user else None)
+        if not correct or user is None or not user.is_active:
+            record_failure(account)
             raise Unauthorized("The email or password is wrong")
-        if user is None or not user.is_active:
-            raise Unauthorized("The email or password is wrong")
+        clear_failures(account)
         return self._start(user, uuid.uuid4())
 
     def refresh(self, token: str | None) -> tuple[SessionOut, str]:
@@ -69,6 +84,27 @@ class AuthService:
             self.repo.revoke_family(stored.family_id, datetime.now(UTC))
             self.session.commit()
 
+    def sessions(self, user: User, token: str | None) -> list[SignInOut]:
+        current = self.repo.refresh_token(digest(token)) if token else None
+        return [
+            SignInOut(
+                id=t.family_id,
+                user_agent=t.user_agent,
+                signed_in_at=started,
+                last_used_at=t.created_at,
+                current=current is not None and current.family_id == t.family_id,
+            )
+            for t, started in self.repo.sessions(user.id, datetime.now(UTC))
+        ]
+
+    def end_session(self, user: User, session_id: uuid.UUID) -> None:
+        """The access token of that session still works until it expires, at most 15 minutes."""
+        now = datetime.now(UTC)
+        if session_id not in {t.family_id for t, _ in self.repo.sessions(user.id, now)}:
+            raise NotFound("Session not found")
+        self.repo.revoke_family(session_id, now)
+        self.session.commit()
+
     def me(self, user: User) -> MeOut:
         return MeOut(
             user=UserOut.model_validate(user),
@@ -85,6 +121,7 @@ class AuthService:
                 user_id=user.id,
                 family_id=family_id,
                 token_hash=digest(secret),
+                user_agent=self.user_agent,
                 expires_at=datetime.now(UTC) + timedelta(days=settings.refresh_token_days),
             )
         )

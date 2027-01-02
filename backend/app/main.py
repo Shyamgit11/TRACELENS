@@ -34,7 +34,7 @@ def _operation_id(route: APIRoute) -> str:
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
-    docs = settings.environment != "production"
+    docs = settings.environment in ("development", "test")
     app = FastAPI(
         title=f"{settings.app_name} API",
         version="0.1.0",
@@ -48,7 +48,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
     app.add_middleware(RequestContextMiddleware)

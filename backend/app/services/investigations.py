@@ -11,7 +11,7 @@ from app.ai.fallback import evidence_report
 from app.ai.prompt import PROMPT_VERSION, SYSTEM, retry_message, user_message
 from app.ai.providers import Provider, ProviderError, build_provider
 from app.ai.validation import InvalidAnswer, check_answer
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 from app.core.errors import Conflict, NotFound
 from app.core.redis import publish
 from app.models.identity import User
@@ -21,10 +21,26 @@ from app.schemas.investigation import InvestigationOut
 from app.services.incidents import IncidentService
 
 logger = logging.getLogger(__name__)
+# A worker is stopped after 300 seconds, so a run that is still "running" later has lost it.
+LOST_RUNNING = timedelta(seconds=360)
+LOST_QUEUED = timedelta(seconds=180)
+MAX_REDELIVERIES = 3
+
+
+def _cost(i: Investigation, settings: Settings) -> float | None:
+    """Tokens times the configured prices. None when either is unknown."""
+    if settings.llm_input_price is None or settings.llm_output_price is None:
+        return None
+    if i.tokens_in is None or i.tokens_out is None:
+        return None
+    total = i.tokens_in * settings.llm_input_price + i.tokens_out * settings.llm_output_price
+    return round(total / 1_000_000, 6)
 
 
 def investigation_out(i: Investigation, full: bool = True) -> InvestigationOut:
-    skip = {"incident_number", "incident_title"} | (set() if full else {"evidence", "result"})
+    skip = {"incident_number", "incident_title", "cost_usd"} | (
+        set() if full else {"evidence", "result"}
+    )
     fields = {k: getattr(i, k) for k in InvestigationOut.model_fields if k not in skip}
     if not full:
         # Lists show the outcome only, so they stay small.
@@ -34,7 +50,10 @@ def investigation_out(i: Investigation, full: bool = True) -> InvestigationOut:
             "statement": cause.get("statement")
         }
     return InvestigationOut(
-        incident_number=i.incident.number, incident_title=i.incident.title, **fields
+        incident_number=i.incident.number,
+        incident_title=i.incident.title,
+        cost_usd=_cost(i, get_settings()),
+        **fields,
     )
 
 
@@ -65,11 +84,30 @@ class InvestigationService:
         publish(project_id, "investigations", incident_id=incident_id)
         return investigation
 
+    def recover(self, now: datetime | None = None) -> list[uuid.UUID]:
+        """Runs to send again, including one for each incident that never got any."""
+        now = now or datetime.now(UTC)
+        again = []
+        for run in self.repo.lost_investigations(now - LOST_QUEUED, now - LOST_RUNNING):
+            if run.redeliveries >= MAX_REDELIVERIES:
+                run.status, run.completed_at = "failed", now
+                run.fallback_reason = "No worker finished this run after several attempts"
+                continue
+            run.redeliveries += 1
+            again.append(run.id)
+        for incident in self.repo.uninvestigated(now - timedelta(hours=1), now - LOST_QUEUED):
+            new = Investigation(project_id=incident.project_id, incident_id=incident.id)
+            self.session.add(new)
+            self.session.flush()
+            again.append(new.id)
+        self.session.commit()
+        return again
+
     def run(self, investigation_id: uuid.UUID) -> None:
-        run = self.repo.investigation(investigation_id)
-        if run is None or run.status not in ("queued", "running"):
-            return  # Already finished: the queue may deliver a message twice.
-        run.status = "running"
+        run = self.repo.claim_investigation(investigation_id, datetime.now(UTC) - LOST_RUNNING)
+        if run is None:
+            return  # Finished, or another worker has it: the queue may deliver a message twice.
+        run.status, run.started_at = "running", datetime.now(UTC)
         self.session.commit()
         publish(run.project_id, "investigations", incident_id=run.incident_id)
         started = time.monotonic()

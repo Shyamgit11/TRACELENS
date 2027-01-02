@@ -48,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: scripts/setup-env.sh
-      - run: docker compose --profile demo up --build --detach --wait --wait-timeout 300 api web worker beat
+      - run: docker compose --profile demo up --build --detach --wait --wait-timeout 300 api web worker investigator beat
       - name: The web server answers and reaches the API
         run: |
           curl -fsS http://localhost:8080/ | grep -q TraceLens

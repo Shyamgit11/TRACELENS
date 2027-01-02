@@ -77,7 +77,7 @@ def main() -> None:
             session.add_all([user, project])
             session.flush()
             session.add(
-                ProjectMember(project_id=project.id, user_id=user.id, role=Role.ADMIN.value)
+                ProjectMember(project_id=project.id, user_id=user.id, role=Role.OWNER.value)
             )
             embedder, now = get_embedder(), datetime.now(UTC)
             for n, s in enumerate(SAMPLES, 1):
@@ -100,7 +100,7 @@ def main() -> None:
                 )
             session.flush()
         project_id = repo.memberships(user.id)[0].project_id
-        key = ProjectService(session).create_key(project_id, ApiKeyIn(name="Sample shop")).key
+        key = ProjectService(session).create_key(project_id, ApiKeyIn(name="Sample shop"), user).key
     if args.key_file:
         args.key_file.write_text(key)
     print(f"Email:    {EMAIL}")

@@ -16,6 +16,8 @@ from app.schemas.query import (
     EndpointOut,
     EventOut,
     Health,
+    HeatmapOut,
+    HeatmapRow,
     LinkOut,
     OverviewOut,
     Point,
@@ -25,7 +27,7 @@ from app.schemas.query import (
     Totals,
 )
 from app.services.ingest import HEARTBEAT_SECONDS
-from app.utils.histogram import percentile
+from app.utils.histogram import BOUNDS, percentile
 
 STEPS = (10, 30, 60, 300, 900, 1800, 3600, 21600, 86400)
 DOWN_AFTER = timedelta(seconds=60)
@@ -219,6 +221,18 @@ class MetricsService:
                 )
             )
         return SeriesOut(step_seconds=step, points=points)
+
+    def heatmap(self, scope: Scope, max_points: int = 90) -> HeatmapOut:
+        seconds = (scope.end - scope.start).total_seconds()
+        step = next((s for s in STEPS if seconds / s <= max_points), STEPS[-1])
+        rows = self.telemetry.aggregate(
+            self.project_id, scope.start, scope.end, service_ids=scope.service_ids, step=step
+        )
+        return HeatmapOut(
+            step_seconds=step,
+            bounds_ms=list(BOUNDS),
+            rows=[HeatmapRow(ts=r.bucket, counts=r.histogram) for r in rows if r.requests],
+        )
 
     def endpoints(self, scope: Scope) -> list[EndpointOut]:
         names = {s.id: s.name for s in self.telemetry.services(self.project_id)}

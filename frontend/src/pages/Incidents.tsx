@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Button, Dialog, Empty, Field, FormError, Input, PageHeader, Panel, Result, Select, SeverityTag, SimulatedTag, StatusTag, td, th } from '../components/ui'
+import { Button, Dialog, Empty, Field, FormError, Input, Page, PageHeader, Panel, Result, Select, SeverityTag, SimulatedTag, StatusTag, td, th } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { useChange, useProject } from '../hooks/useData'
 import { useKeep } from '../hooks/useRange'
@@ -47,7 +47,7 @@ export default function Incidents() {
   )
 
   return (
-    <>
+    <Page>
       <PageHeader
         title="Incidents"
         actions={
@@ -119,7 +119,7 @@ export default function Incidents() {
         </Result>
       </Panel>
       {creating && <CreateDialog services={services.data ?? []} onClose={() => setCreating(false)} />}
-    </>
+    </Page>
   )
 }
 

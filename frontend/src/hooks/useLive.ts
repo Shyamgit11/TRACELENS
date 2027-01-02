@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { api } from '../services/api'
 import { useAuth } from './useAuth'
 
@@ -14,6 +14,11 @@ const STALE: Record<string, string[]> = {
 }
 
 export type LiveState = 'connecting' | 'live' | 'paused'
+/** The server sends something at least every 20 seconds. Longer silence means a dead connection. */
+const SILENT_AFTER = 50_000
+
+export const LiveContext = createContext<LiveState>('connecting')
+export const useLiveState = () => useContext(LiveContext)
 
 /** Notices say what changed; the data is then fetched again over REST. */
 export function useLive(): LiveState {
@@ -28,6 +33,7 @@ export function useLive(): LiveState {
     let timer: ReturnType<typeof setTimeout>
     let attempts = 0
     let stopped = false
+    let heard = Date.now()
 
     const retry = () => {
       if (stopped) return
@@ -40,7 +46,9 @@ export function useLive(): LiveState {
         if (stopped) return
         const scheme = location.protocol === 'https:' ? 'wss' : 'ws'
         socket = new WebSocket(`${scheme}://${location.host}/api/v1/live?ticket=${ticket}`)
+        heard = Date.now()
         socket.onmessage = (event) => {
+          heard = Date.now()
           const { topic } = JSON.parse(event.data as string) as { topic: string }
           if (topic === 'ready') {
             // Something may have changed while the connection was down.
@@ -56,8 +64,13 @@ export function useLive(): LiveState {
       }
     }
     void connect()
+    const watch = setInterval(() => {
+      // A laptop that slept, or a network that vanished, never reports a close.
+      if (socket?.readyState === WebSocket.OPEN && Date.now() - heard > SILENT_AFTER) socket.close()
+    }, 10_000)
     return () => {
       stopped = true
+      clearInterval(watch)
       clearTimeout(timer)
       if (socket) socket.onclose = null
       socket?.close()

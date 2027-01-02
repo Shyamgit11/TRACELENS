@@ -1,10 +1,12 @@
-"""Two detectors that cover each other's blind spots.
+"""Three detectors that cover each other's blind spots.
 
 1. Robust z-score: compares one metric with its own median and median absolute deviation.
    It names the metric responsible, and past outliers barely move the baseline.
 2. Isolation Forest: looks at all metrics together and catches unusual combinations.
+3. EWMA: a weighted average of the last three minutes. It catches a moderate shift that lasts,
+   which no single minute makes obvious.
 
-Neither finds every anomaly. See docs/ml-methodology.md for limits and measured results.
+None of them finds every anomaly. See docs/ml-methodology.md for limits and measured results.
 """
 
 from dataclasses import dataclass, field
@@ -29,6 +31,9 @@ class Config:
     forest_quantile: float = 0.999
     min_samples: int = 60
     use_forest: bool = True
+    use_ewma: bool = True
+    ewma_weight: float = 0.2
+    ewma_threshold: float = 4.0
 
 
 @dataclass(frozen=True)
@@ -106,6 +111,17 @@ def _clip(z: Array) -> Array:
     return np.clip(z, -30, 30)
 
 
+def ewma(z: Array, weight: float) -> Array:
+    """Exponentially weighted mean per metric, newest row last. NaN when a third is missing."""
+    weights = (1 - weight) ** np.arange(len(z) - 1, -1, -1, dtype=float)[:, None]
+    known = np.isfinite(z)
+    total = (weights * known).sum(axis=0)
+    with np.errstate(all="ignore"):
+        mean: Array = (weights * np.where(known, z, 0)).sum(axis=0) / total
+    mean[known.mean(axis=0) < 2 / 3] = np.nan
+    return mean
+
+
 def _is_material(metric: str, value: float, median: float, scale: float = 1.0) -> bool:
     """Statistically unusual is not enough: the change must also be big enough to matter."""
     if metric == "latency_p95":
@@ -148,8 +164,13 @@ def fixed_thresholds(current: Array) -> list[Finding]:
 
 
 def detect(
-    history: Array, current: Array, forest: Forest | None, config: Config | None = None
+    history: Array,
+    current: Array,
+    forest: Forest | None,
+    config: Config | None = None,
+    recent: Array | None = None,
 ) -> list[Finding]:
+    """`recent` holds the newest rows, ending with `current`. None of them may be in `history`."""
     config = config or Config()
     usable = history[np.isfinite(history[:, 1])]
     if len(usable) < config.min_samples:
@@ -159,6 +180,9 @@ def detect(
     z = baseline.z(current)
     forest_result = forest.score(current) if forest and config.use_forest else None
     rank = forest_result[0] if forest_result else None
+    lasting = np.full(len(METRICS), np.nan)
+    if recent is not None and config.use_ewma:
+        lasting = ewma(_clip(baseline.z(recent)), config.ewma_weight)
     findings = []
     for i, metric in enumerate(METRICS):
         if not np.isfinite(z[i]) or (metric != "request_rate" and z[i] < 0):
@@ -172,11 +196,16 @@ def detect(
             and size >= config.forest_min_z
             and _is_material(metric, value, median, 0.6)
         )
-        if by_z or by_forest:
+        by_ewma = (
+            bool(abs(lasting[i]) >= config.ewma_threshold)
+            and size >= config.ewma_threshold / 2
+            and _is_material(metric, value, median, 0.6)
+        )
+        if by_z or by_forest or by_ewma:
             findings.append(
                 Finding(
                     metric,
-                    "robust_z" if by_z else "isolation_forest",
+                    "robust_z" if by_z else "isolation_forest" if by_forest else "ewma",
                     value,
                     median,
                     float(baseline.spread[i]),

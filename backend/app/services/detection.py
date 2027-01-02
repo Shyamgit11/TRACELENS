@@ -96,7 +96,13 @@ class DetectionService:
             features = rolling_features(rows, start, steps)
             history = self._history(features, past[service.id], start, end)
             fitted = self._forest(service, history, start, end, now)
-            findings = detect(history, features[-1], fitted.forest if fitted else None, self.config)
+            findings = detect(
+                history,
+                features[-1],
+                fitted.forest if fitted else None,
+                self.config,
+                features[-int(GAP.total_seconds() // STEP_SECONDS) :],
+            )
             for finding in findings:
                 anomaly = self._record(service, finding, past[service.id], end, fitted)
                 outcome.changed_projects.add(project_id)

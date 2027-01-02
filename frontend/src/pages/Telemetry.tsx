@@ -1,19 +1,26 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import clsx from 'clsx'
 import { Pause, Play } from 'lucide-react'
-import { Fragment, useDeferredValue, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { Button, Empty, LevelTag, PageHeader, Panel, Result, SearchInput, Select, SimulatedTag, td, th } from '../components/ui'
+import { Fragment, useDeferredValue, useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { Button, Empty, LevelTag, Result, SearchInput, Select, SimulatedTag, td, th } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { useProject } from '../hooks/useData'
 import { useRange } from '../hooks/useRange'
 import { api, query } from '../services/api'
-import type { Level, LogGroup, LogPage, Service } from '../types'
+import { useLiveState } from '../hooks/useLive'
+import type { Incident, Level, Log, LogGroup, LogPage, Service } from '../types'
 import { ago, dateTime, number, time } from '../utils/format'
 
 const LEVELS: Level[] = ['CRITICAL', 'ERROR', 'WARNING', 'INFO', 'DEBUG']
 
-export default function Logs() {
+/** Incidents that were active when this line was written. It is a match in time, nothing more. */
+export const activeAt = (incidents: Incident[], ts: string) => {
+  const t = Date.parse(ts)
+  return incidents.filter((i) => t >= Date.parse(i.detected_at) - 5 * 60_000 && t <= Date.parse(i.last_activity_at) + 60_000)
+}
+
+export default function Telemetry() {
   const { project } = useAuth()
   const range = useRange()
   const [search, setSearch] = useSearchParams()
@@ -50,35 +57,42 @@ export default function Logs() {
     enabled: !grouped,
   })
   const groups = useProject<LogGroup[]>('logs', grouped ? 'log-groups' : null, { level, service_id: service }, { ranged: true })
+  const incidents = useProject<Incident[]>('incidents', 'incidents')
+  const connection = useLiveState()
   const rows = logs.data?.pages.flatMap((p) => p.items)
+  // Lines that arrived since the last refresh light up once.
+  const newest = rows?.[0]?.id ?? 0
+  const known = useRef(0)
+  const before = known.current
+  useEffect(() => void (known.current = newest), [newest])
 
   return (
-    <>
-      <PageHeader
-        title="Live logs"
-        actions={
-          <>
-            <div role="group" aria-label="View" className="flex rounded-md border border-line p-0.5">
-              {[
-                ['All logs', null],
-                ['Recurring errors', 'recurring'],
-              ].map(([name, view]) => (
-                <Button key={name} tone="quiet" aria-pressed={grouped === (view === 'recurring')} className="h-7 aria-pressed:bg-raised aria-pressed:text-ink" onClick={() => set({ view, group: null })}>
-                  {name}
-                </Button>
-              ))}
-            </div>
-            {!grouped && !range.fixed && (
-              <Button onClick={() => setPaused(!paused)}>
-                {paused ? <Play size={14} /> : <Pause size={14} />}
-                {paused ? 'Resume' : 'Pause'}
+    <div className="flex min-h-0 flex-1 flex-col lg:h-[calc(100dvh-var(--header))] lg:flex-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-side px-4 pt-3 pb-2">
+        <h1 className="text-xl font-medium tracking-[-0.015em]">Live telemetry</h1>
+        <div className="flex items-center gap-2">
+          <span role="status" className="mr-1 text-xs text-soft">
+            {grouped || range.fixed ? '' : paused ? 'Paused. New lines are still stored.' : connection === 'live' ? 'New lines appear at the top' : 'Not receiving updates'}
+          </span>
+          <div role="group" aria-label="View" className="flex border border-line">
+            {[
+              ['All logs', null],
+              ['Recurring errors', 'recurring'],
+            ].map(([name, view]) => (
+              <Button key={name} tone="quiet" aria-pressed={grouped === (view === 'recurring')} className="h-7 aria-pressed:bg-raised aria-pressed:text-ink" onClick={() => set({ view, group: null })}>
+                {name}
               </Button>
-            )}
-          </>
-        }
-      />
-      <Panel flush>
-        <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
+            ))}
+          </div>
+          {!grouped && !range.fixed && (
+            <Button onClick={() => setPaused(!paused)}>
+              {paused ? <Play size={14} /> : <Pause size={14} />}
+              {paused ? 'Resume' : 'Pause'}
+            </Button>
+          )}
+        </div>
+      </div>
+        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-side px-4 py-2">
           {!grouped && <SearchInput className="w-full sm:w-72" placeholder="Search messages" aria-label="Search messages" value={text} onChange={(e) => setText(e.target.value)} />}
           <Select className="w-auto" aria-label="Service" value={service ?? ''} onChange={(e) => set({ service: e.target.value || null })}>
             <option value="">All services</option>
@@ -109,12 +123,13 @@ export default function Logs() {
           )}
         </div>
 
+      <div className="min-h-0 flex-1 overflow-auto">
         {grouped ? (
           <Result query={groups} empty={<Empty title="No recurring errors in this range" />}>
             {(list) => (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[46rem] text-[13px]">
-                  <thead className="border-b border-line">
+                  <thead className="sticky top-0 z-10 bg-page">
                     <tr>
                       <th className={th}>Level</th>
                       <th className={th}>Service</th>
@@ -153,7 +168,7 @@ export default function Logs() {
             {(list) => (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[46rem] table-fixed text-[13px]">
-                  <thead className="border-b border-line">
+                  <thead className="sticky top-0 z-10 bg-page">
                     <tr>
                       <th className={clsx(th, 'w-24')}>Time</th>
                       <th className={clsx(th, 'w-24')}>Level</th>
@@ -164,8 +179,8 @@ export default function Logs() {
                   <tbody className="font-mono text-xs leading-5">
                     {list.map((l) => (
                       <Fragment key={l.id}>
-                        <tr className={clsx('cursor-pointer border-b border-line/50 hover:bg-raised', opened === l.id && 'bg-raised')} onClick={() => setOpened(opened === l.id ? null : l.id)}>
-                          <td className="num px-3 py-1 text-soft">
+                        <tr className={clsx('cursor-pointer border-b border-line/50 hover:bg-raised', opened === l.id && 'bg-raised', before > 0 && l.id > before && 'flash')} onClick={() => setOpened(opened === l.id ? null : l.id)}>
+                          <td className={clsx('num border-l-2 px-3 py-1 text-soft', EDGE[l.level] ?? 'border-transparent')}>
                             <button type="button" aria-expanded={opened === l.id} aria-label={`Details of the log at ${time(l.ts)}`}>
                               {time(l.ts)}
                             </button>
@@ -177,32 +192,9 @@ export default function Logs() {
                           <td className={clsx('px-3 py-1', opened === l.id ? 'break-words' : 'truncate')}>{l.message}</td>
                         </tr>
                         {opened === l.id && (
-                          <tr className="border-b border-line bg-raised">
-                            <td colSpan={4} className="px-3 pt-1 pb-3">
-                              <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-0.5">
-                                <dt className="text-soft">time</dt>
-                                <dd>{new Date(l.ts).toISOString()}</dd>
-                                {l.trace_id && (
-                                  <>
-                                    <dt className="text-soft">trace_id</dt>
-                                    <dd className="break-all">
-                                      {l.trace_id}
-                                    </dd>
-                                  </>
-                                )}
-                                {Object.entries(l.attributes).map(([k, v]) => (
-                                  <Fragment key={k}>
-                                    <dt className="truncate text-soft">{k}</dt>
-                                    <dd className="break-words">{typeof v === 'string' ? v : JSON.stringify(v)}</dd>
-                                  </Fragment>
-                                ))}
-                              </dl>
-                              <div className="mt-2 flex items-center gap-2 font-sans">
-                                {l.log_group_id && (
-                                  <Button onClick={() => set({ group: l.log_group_id })}>Show similar</Button>
-                                )}
-                                {l.is_simulated && <SimulatedTag />}
-                              </div>
+                          <tr className="border-b border-line bg-side">
+                            <td colSpan={4} className="px-4 py-3">
+                              <Payload log={l} incidents={activeAt(incidents.data ?? [], l.ts)} onGroup={(id) => set({ group: id })} />
                             </td>
                           </tr>
                         )}
@@ -221,7 +213,30 @@ export default function Logs() {
             )}
           </Result>
         )}
-      </Panel>
-    </>
+      </div>
+    </div>
+  )
+}
+
+const EDGE: Record<string, string> = { CRITICAL: 'border-bad', ERROR: 'border-bad', WARNING: 'border-warn' }
+
+function Payload({ log, incidents, onGroup }: { log: Log; incidents: Incident[]; onGroup: (id: string) => void }) {
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <pre className="overflow-x-auto font-mono text-xs leading-5 break-words whitespace-pre-wrap">
+        {JSON.stringify({ time: log.ts, service: log.service, level: log.level, message: log.message, trace_id: log.trace_id, attributes: log.attributes }, null, 2)}
+      </pre>
+      <div className="space-y-2.5 font-sans text-[13px]">
+        {log.is_simulated && <SimulatedTag />}
+        {log.log_group_id && <Button onClick={() => onGroup(log.log_group_id as string)}>Show similar</Button>}
+        <div>
+          <p className="text-soft">Incidents at that moment</p>
+          {incidents.length === 0 && <p>None</p>}
+          {incidents.slice(0, 4).map((i) => (
+            <Link key={i.id} className="block text-accent hover:underline" to={`/incidents/${i.id}`}>#{i.number} {i.title}</Link>
+          ))}
+        </div>
+      </div>
+    </div>
   )
 }

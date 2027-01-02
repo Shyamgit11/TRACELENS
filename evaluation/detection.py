@@ -92,7 +92,10 @@ def evaluate(
     delay, false_alarms = None, 0
     for i in range(HISTORY, len(features)):
         history = features[max(0, i - HISTORY) : i - GAP]
-        found = {f.metric for f in detect(history, features[i], forest, config)}
+        found = {
+            f.metric
+            for f in detect(history, features[i], forest, config, features[i - GAP + 1 : i + 1])
+        }
         hits = {m: hits.get(m, 0) + 1 for m in found}
         if any(n == confirm for n in hits.values()):
             during = trial.kind and trial.start <= i < trial.start + trial.length + 2 * WINDOW_STEPS
@@ -130,9 +133,10 @@ def main() -> None:
         "detectors": {},
     }
     for name, config, confirm in (
-        ("z-score, confirmed after 20 s", Config(use_forest=False), 3),
-        ("z-score, confirmed after 70 s", Config(use_forest=False), 8),
-        ("z-score + Isolation Forest, confirmed after 70 s (in use)", Config(), 8),
+        ("z-score, confirmed after 20 s", Config(use_forest=False, use_ewma=False), 3),
+        ("z-score, confirmed after 70 s", Config(use_forest=False, use_ewma=False), 8),
+        ("z-score + Isolation Forest, confirmed after 70 s", Config(use_ewma=False), 8),
+        ("z-score + Isolation Forest + EWMA, confirmed after 70 s (in use)", Config(), 8),
     ):
         results = [(t, *evaluate(t, w, config, confirm)) for t, w in data]
         caught = [r for r in results if r[0].kind and r[1] is not None]

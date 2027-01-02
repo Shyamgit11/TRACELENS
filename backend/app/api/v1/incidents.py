@@ -15,6 +15,7 @@ from app.schemas.incident import (
     IncidentOut,
     IncidentPatch,
     MemoryIn,
+    MemoryOut,
     NoteIn,
     Severity,
     SimilarOut,
@@ -23,7 +24,7 @@ from app.schemas.incident import (
 from app.schemas.investigation import InvestigationOut
 from app.services.incidents import IncidentService, incident_out
 from app.services.investigations import InvestigationService, investigation_out
-from app.workers.tasks import investigate
+from app.workers.tasks import send_investigation
 
 router = APIRouter(prefix="/projects/{project_id}", tags=["Incidents"])
 
@@ -116,6 +117,17 @@ def remember(
     IncidentService(session).remember(project_id, incident_id, data, user)
 
 
+@router.get("/memories")
+def list_memories(
+    project_id: ViewerDep,
+    session: SessionDep,
+    q: Annotated[str | None, Query(max_length=300)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[MemoryOut]:
+    """Resolved incidents with a confirmed cause. `q` orders them by similarity to a description."""
+    return MemoryService(session).search(project_id, q, limit)
+
+
 @router.post(
     "/incidents/{incident_id}/investigations",
     status_code=status.HTTP_202_ACCEPTED,
@@ -125,7 +137,7 @@ def start_investigation(
     project_id: EngineerDep, incident_id: uuid.UUID, user: UserDep, session: SessionDep
 ) -> InvestigationOut:
     run = InvestigationService(session, get_settings()).queue(project_id, incident_id, user)
-    investigate.delay(str(run.id))
+    send_investigation(run.id)
     return investigation_out(run)
 
 

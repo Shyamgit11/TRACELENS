@@ -1,0 +1,22 @@
+# Production overrides:
+#   TRACELENS_VERSION=<commit> docker compose -f compose.yaml -f compose.production.yaml up -d
+# A reverse proxy with HTTPS must stand in front. See docs/development/deployment.md.
+x-production: &production
+  environment:
+    TRACELENS_ENVIRONMENT: production
+    TRACELENS_COOKIE_SECURE: "true"
+    TRACELENS_ALLOW_REGISTRATION: ${TRACELENS_ALLOW_REGISTRATION:-false}
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  mem_limit: 1g
+
+services:
+  migrate: *production
+  api: *production
+  worker: *production
+  investigator: *production
+  beat: *production
+  # Refuses to start without an exact version, so "latest" can never be deployed by accident.
+  web:
+    image: ${TRACELENS_IMAGE_PREFIX:-tracelens}-web:${TRACELENS_VERSION:?set TRACELENS_VERSION to an exact commit}

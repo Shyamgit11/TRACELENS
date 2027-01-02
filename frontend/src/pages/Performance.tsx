@@ -1,15 +1,24 @@
 import clsx from 'clsx'
-import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { TimeChart } from '../components/charts'
-import { Empty, PageHeader, Panel, Result, Select, SimulatedTag, td, th } from '../components/ui'
+import { Spectrum } from '../components/Spectrum'
+import { Empty, Page, PageHeader, Panel, Result, Select, SimulatedTag, td, th } from '../components/ui'
 import { useProject } from '../hooks/useData'
 import { useRange } from '../hooks/useRange'
-import type { Anomaly, Endpoint, Overview, Series, Service, Totals } from '../types'
+import type { Anomaly, Endpoint, Heatmap, Overview, Series, Service, Totals } from '../types'
 import { change, duration, number, percent } from '../utils/format'
 
 export default function Performance() {
   const range = useRange()
-  const [service, setService] = useState('')
+  const [search, setSearch] = useSearchParams()
+  const service = search.get('service') ?? ''
+  const setService = (id: string) =>
+    setSearch((old) => {
+      const next = new URLSearchParams(old)
+      if (id) next.set('service', id)
+      else next.delete('service')
+      return next
+    })
   const params = { service_id: service || null }
   const options = { ranged: true, every: 10_000 }
   const services = useProject<Service[]>('metrics', 'services')
@@ -17,10 +26,11 @@ export default function Performance() {
   const series = useProject<Series>('metrics', 'metrics/series', params, options)
   const endpoints = useProject<Endpoint[]>('metrics', 'metrics/endpoints', params, options)
   const anomalies = useProject<Anomaly[]>('anomalies', 'anomalies', { ...params, min_hits: '6' }, options)
+  const heatmap = useProject<Heatmap>('metrics', 'metrics/heatmap', params, options)
   const points = series.data?.points ?? []
 
   return (
-    <>
+    <Page>
       <PageHeader
         title="Performance"
         note="Percentiles are computed from merged latency histograms, so they are correct over any range, to within one bucket."
@@ -34,7 +44,10 @@ export default function Performance() {
           </>
         }
       />
-      <div className="space-y-4">
+      <div className="space-y-5">
+        <Panel title="Latency spectrum">
+          <Result query={heatmap} lines={6}>{(data) => <Spectrum data={data} />}</Result>
+        </Panel>
         <Panel title="Latency percentiles" aside="Drag to zoom">
           <Result query={series} lines={6}>
             {() => (
@@ -46,15 +59,15 @@ export default function Performance() {
                 marks={anomalies.data?.filter((a) => a.metric === 'latency_p95')}
                 onSelect={range.setFixed}
                 lines={[
-                  { key: 'p99_ms', name: 'p99', color: '#a9bcff' },
-                  { key: 'p95_ms', name: 'p95', color: '#537bff' },
-                  { key: 'p50_ms', name: 'Median', color: '#9aa4b5', dashed: true },
+                  { key: 'p99_ms', name: 'p99', color: '#55e5ff' },
+                  { key: 'p95_ms', name: 'p95', color: '#4d9eff' },
+                  { key: 'p50_ms', name: 'Median', color: '#9aabc0', dashed: true },
                 ]}
               />
             )}
           </Result>
         </Panel>
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <Panel title="Endpoints, slowest first" flush>
             <Result query={endpoints} empty={<Empty title="No requests in this range" />}>
               {(list) => (
@@ -95,16 +108,16 @@ export default function Performance() {
             <Result query={overview} lines={5}>{({ current, previous }) => <Comparison current={current} previous={previous} />}</Result>
           </Panel>
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
           <Panel title="Requests per second">
-            <TimeChart area label="Requests per second" points={points} format={(n) => n.toFixed(n < 10 ? 1 : 0)} onSelect={range.setFixed} lines={[{ key: 'rps', name: 'Requests per second', color: '#537bff' }]} />
+            <TimeChart area label="Requests per second" points={points} format={(n) => n.toFixed(n < 10 ? 1 : 0)} onSelect={range.setFixed} lines={[{ key: 'rps', name: 'Requests per second', color: '#4d9eff' }]} />
           </Panel>
           <Panel title="Error rate">
-            <TimeChart area label="Error rate" points={points} format={percent} onSelect={range.setFixed} lines={[{ key: 'error_rate', name: 'Error rate', color: '#f87171' }]} />
+            <TimeChart area label="Error rate" points={points} format={percent} onSelect={range.setFixed} lines={[{ key: 'error_rate', name: 'Error rate', color: '#ff5368' }]} />
           </Panel>
         </div>
       </div>
-    </>
+    </Page>
   )
 }
 

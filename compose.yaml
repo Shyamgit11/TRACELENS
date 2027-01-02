@@ -5,7 +5,7 @@ name: tracelens
 
 x-backend: &backend
   build: { context: ., dockerfile: infrastructure/docker/backend.Dockerfile }
-  image: tracelens-backend
+  image: ${TRACELENS_IMAGE_PREFIX:-tracelens}-backend:${TRACELENS_VERSION:-local}
   environment: &backend-env
     TRACELENS_ENVIRONMENT: ${TRACELENS_ENVIRONMENT:-development}
     TRACELENS_DATABASE_URL: postgresql+psycopg://tracelens:${POSTGRES_PASSWORD:?run scripts/setup-env.sh first}@db:5432/tracelens
@@ -17,6 +17,8 @@ x-backend: &backend
     TRACELENS_LLM_MODEL: ${TRACELENS_LLM_MODEL:-claude-sonnet-5-6}
     TRACELENS_LLM_API_KEY: ${TRACELENS_LLM_API_KEY:-}
     TRACELENS_LLM_BASE_URL: ${TRACELENS_LLM_BASE_URL:-}
+    TRACELENS_LLM_INPUT_PRICE: ${TRACELENS_LLM_INPUT_PRICE:-}
+    TRACELENS_LLM_OUTPUT_PRICE: ${TRACELENS_LLM_OUTPUT_PRICE:-}
     TRACELENS_INVESTIGATION_DAILY_LIMIT: ${TRACELENS_INVESTIGATION_DAILY_LIMIT:-50}
   restart: unless-stopped
   depends_on: &backend-needs
@@ -79,7 +81,20 @@ services:
 
   worker:
     <<: *backend
-    command: ["celery", "-A", "app.workers.celery_app", "worker", "--concurrency", "2"]
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "detection", "-n", "detection@%h", "--concurrency", "2"]
+    healthcheck: &worker-health
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d \"$$WORKER@$$HOSTNAME\" --timeout 8"]
+      interval: 60s
+      timeout: 20s
+      start_period: 30s
+    environment: { <<: *backend-env, WORKER: detection }
+
+  # Separate, so a slow AI provider never holds up detection.
+  investigator:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "investigations", "-n", "investigations@%h", "--concurrency", "2"]
+    healthcheck: *worker-health
+    environment: { <<: *backend-env, WORKER: investigations }
 
   beat:
     <<: *backend
@@ -87,7 +102,7 @@ services:
 
   web:
     build: { context: ., dockerfile: infrastructure/docker/frontend.Dockerfile }
-    image: tracelens-web
+    image: ${TRACELENS_IMAGE_PREFIX:-tracelens}-web:${TRACELENS_VERSION:-local}
     ports: ["${TRACELENS_BIND:-127.0.0.1}:${TRACELENS_PORT:-8080}:8080"]
     depends_on: [api]
     restart: unless-stopped

@@ -1,5 +1,7 @@
 """Retrieve resolved incidents that resemble a new one, and store newly confirmed ones."""
 
+import uuid
+
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import get_embedder
@@ -7,7 +9,7 @@ from app.core.config import get_settings
 from app.models.identity import User
 from app.models.incident import Anomaly, Incident, IncidentLog, IncidentMemory
 from app.repositories.incidents import IncidentRepository
-from app.schemas.incident import MemoryIn, SimilarOut
+from app.schemas.incident import MemoryIn, MemoryOut, SimilarOut
 from app.utils.fingerprint import template_of
 from app.utils.redaction import redact_text
 
@@ -88,6 +90,18 @@ class MemoryService:
                     )
                 )
         return sorted(found, key=lambda s: -s.similarity)[:limit]
+
+    def search(self, project_id: uuid.UUID, text: str | None, limit: int) -> list[MemoryOut]:
+        if not text or not text.strip():
+            return [MemoryOut.model_validate(m) for m in self.repo.memories(project_id, limit)]
+        embedder = get_embedder()
+        found = self.repo.nearest_memories(
+            project_id, embedder.embed(redact_text(text)), embedder.name, limit
+        )
+        return [
+            MemoryOut.model_validate(m).model_copy(update={"similarity": round(max(s, 0.0), 3)})
+            for m, s in found
+        ]
 
     def remember(self, incident: Incident, data: MemoryIn, user: User) -> IncidentMemory:
         services, metrics, text = self._facts(incident)

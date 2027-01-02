@@ -13,7 +13,7 @@ from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from prometheus_client import Counter, Histogram
+from prometheus_client import Counter, Gauge, Histogram
 
 from app.core.config import get_settings
 from app.core.database import get_engine
@@ -24,6 +24,7 @@ HTTP_REQUESTS = Counter(
 HTTP_SECONDS = Histogram(
     "tracelens_http_request_seconds", "HTTP request duration", ["method", "route"]
 )
+LIVE_CONNECTIONS = Gauge("tracelens_live_connections", "Open live-update sockets")
 INGESTED = Counter("tracelens_ingested_items_total", "Telemetry items", ["kind", "outcome"])
 
 

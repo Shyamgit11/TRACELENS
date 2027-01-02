@@ -3,26 +3,31 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.api.deps import ScopeDep, SessionDep, ViewerDep
+from app.api.deps import EngineerDep, ScopeDep, SessionDep, UserDep, ViewerDep
+from app.core.config import get_settings
 from app.core.errors import NotFound
 from app.models.telemetry import LogEntry
 from app.repositories.incidents import IncidentRepository
 from app.repositories.telemetry import TelemetryRepository
 from app.schemas.common import Page
-from app.schemas.incident import AnomalyOut
+from app.schemas.incident import AnomalyOut, VerdictIn
 from app.schemas.ingest import Level
 from app.schemas.query import (
+    DetectorQuality,
     EndpointOut,
     EventOut,
+    HeatmapOut,
     LogGroupOut,
     LogOut,
     OverviewOut,
+    PipelineOut,
     SeriesOut,
     ServiceOut,
     TopologyOut,
 )
 from app.services.incidents import anomaly_out
 from app.services.metrics import MetricsService
+from app.services.operations import pipeline
 from app.utils.cursor import decode_cursor, encode_cursor
 
 router = APIRouter(prefix="/projects/{project_id}", tags=["Telemetry"])
@@ -108,6 +113,11 @@ def series(project_id: ViewerDep, scope: ScopeDep, session: SessionDep) -> Serie
     return MetricsService(session, project_id).series(scope)
 
 
+@router.get("/metrics/heatmap")
+def heatmap(project_id: ViewerDep, scope: ScopeDep, session: SessionDep) -> HeatmapOut:
+    return MetricsService(session, project_id).heatmap(scope)
+
+
 @router.get("/metrics/endpoints")
 def endpoints(project_id: ViewerDep, scope: ScopeDep, session: SessionDep) -> list[EndpointOut]:
     return MetricsService(session, project_id).endpoints(scope)
@@ -134,6 +144,43 @@ def anomalies(
             project_id, scope.start, scope.end, limit, scope.service_ids, min_hits
         )
     ]
+
+
+@router.get("/anomalies/quality")
+def detector_quality(project_id: ViewerDep, session: SessionDep) -> list[DetectorQuality]:
+    """How often people agreed with confirmed detections, per method."""
+    found: dict[str, DetectorQuality] = {}
+    rows = IncidentRepository(session).verdicts(project_id, get_settings().hits_to_open_incident)
+    for method, verdict, count in rows:
+        q = found.setdefault(
+            method, DetectorQuality(method=method, confirmed=0, reviewed=0, false_alarms=0)
+        )
+        q.confirmed += count
+        q.reviewed += count if verdict else 0
+        q.false_alarms += count if verdict == "false_alarm" else 0
+    return sorted(found.values(), key=lambda q: -q.confirmed)
+
+
+@router.put("/anomalies/{anomaly_id}/verdict")
+def judge_anomaly(
+    project_id: EngineerDep,
+    anomaly_id: uuid.UUID,
+    data: VerdictIn,
+    user: UserDep,
+    session: SessionDep,
+) -> AnomalyOut:
+    """Say whether a detection was right. `null` withdraws the verdict."""
+    found = IncidentRepository(session).anomaly(project_id, anomaly_id)
+    if found is None:
+        raise NotFound("Anomaly not found")
+    found.verdict, found.verdict_by = data.verdict, user.id if data.verdict else None
+    session.commit()
+    return anomaly_out(found)
+
+
+@router.get("/pipeline", tags=["System"])
+def pipeline_status(project_id: ViewerDep, session: SessionDep) -> PipelineOut:
+    return pipeline(session)
 
 
 @router.get("/anomalies/{anomaly_id}")

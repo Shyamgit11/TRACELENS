@@ -11,15 +11,21 @@ export function useProject<T>(
   topic: string,
   path: string | null,
   params: Params = {},
-  options: { ranged?: boolean; every?: number } = {},
+  options: { ranged?: boolean; every?: number; last?: number } = {},
 ) {
   const { project } = useAuth()
   const range = useRange()
-  const { ranged = false, every } = options
+  const { ranged = false, every, last } = options
+  /** `last` minutes instead of the chosen range, for "right now". A fixed range always wins. */
+  const window = () => {
+    if (!ranged) return {}
+    const chosen = range.params()
+    return last && !range.fixed ? { ...chosen, from: new Date(Date.now() - last * 60_000).toISOString() } : chosen
+  }
   return useQuery({
-    queryKey: [topic, project?.id, path, params, ranged ? range.key : null],
+    queryKey: [topic, project?.id, path, params, ranged ? range.key : null, last ?? null],
     queryFn: () =>
-      api<T>('GET', `/projects/${project?.id}/${path}${query({ ...(ranged ? range.params() : {}), ...params })}`),
+      api<T>('GET', `/projects/${project?.id}/${path}${query({ ...window(), ...params })}`),
     enabled: Boolean(project && path),
     placeholderData: keepPreviousData,
     refetchInterval: ranged && range.fixed ? false : every,

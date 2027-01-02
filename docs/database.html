@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07090d" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>PostgreSQL and pgvector database design | TraceLens</title>
+    <meta name="description" content="The TraceLens database design: daily partitions, latency histograms, indexes and incident memory with PostgreSQL and pgvector." />
+    <meta property="og:title" content="PostgreSQL and pgvector database design | TraceLens" />
+    <meta property="og:description" content="The TraceLens database design: daily partitions, latency histograms, indexes and incident memory with PostgreSQL and pgvector." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://Shyamgit11.github.io/TRACELENS/docs/database.html" />
+    <meta property="og:url" content="https://Shyamgit11.github.io/TRACELENS/docs/database.html" />
+    <meta property="og:image" content="https://Shyamgit11.github.io/TRACELENS/media/card.png" />
+    <meta property="og:site_name" content="TraceLens" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"PostgreSQL and pgvector database design","description":"The TraceLens database design: daily partitions, latency histograms, indexes and incident memory with PostgreSQL and pgvector.","url":"https://Shyamgit11.github.io/TRACELENS/docs/database.html","isPartOf":{"@type":"WebSite","name":"TraceLens","url":"https://Shyamgit11.github.io/TRACELENS/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TraceLens","item":"https://Shyamgit11.github.io/TRACELENS/"},{"@type":"ListItem","position":2,"name":"PostgreSQL and pgvector database design","item":"https://Shyamgit11.github.io/TRACELENS/docs/database.html"}]}]}</script>
+    <script type="module" crossorigin src="../assets/index-D9YcpNj9.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-phwWM7Yg.css">
+  </head>
+  <body>
+    <div id="root" data-page="doc"><a href="#main" class="sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:text-page">Skip to content</a><header class="sticky top-0 z-40 border-b border-line/70 bg-page/85 backdrop-blur-md"><div class="wrap flex h-16 items-center justify-between"><a href="../index.html" class="inline-flex items-center gap-2 font-display text-[17px] font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</a><nav aria-label="Main" class="hidden items-center gap-8 text-[15px] text-soft md:flex"><a href="../index.html#product" class="transition-colors hover:text-ink">Product</a><a href="../architecture.html" class="transition-colors hover:text-ink">Architecture</a><a href="../docs/quick-start.html" class="transition-colors hover:text-ink">Documentation</a><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-flex items-center gap-2 text-ink transition-colors hover:text-link"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49C3.8 14.2 3.33 12.66 3.33 12.66c-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.88.5-1.08-1.77-.2-3.63-.89-3.63-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.74-3.65 3.94.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"></path></svg>GitHub</a></nav><button type="button" class="-mr-2.5 grid size-11 place-items-center md:hidden" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></header><main id="main"><div class="wrap grid gap-10 py-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 lg:py-16"><nav aria-label="Documentation" class="lg:sticky lg:top-24 lg:self-start"><ul class="flex flex-wrap gap-x-5 gap-y-1 text-[15px] lg:block lg:space-y-1"><li><a href="quick-start.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Quick start</a></li><li><a href="sdk.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Python SDK</a></li><li><a href="api.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">API</a></li><li><a href="architecture-document.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">System architecture</a></li><li><a href="database.html" aria-current="page" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Database</a></li><li><a href="ai-pipeline.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">AI pipeline</a></li><li><a href="ml-methodology.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Detection method</a></li><li><a href="security.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Security</a></li><li><a href="reliability.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Delivery and recovery</a></li><li><a href="deployment.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Deployment</a></li><li><a href="production-readiness.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Production readiness</a></li></ul></nav><article class="prose min-w-0"><h1>Database</h1>
+<p>Twenty-three tables. The project is the isolation boundary: every row belongs to one, directly or through its service.</p>
+<p><img src="https://github.com/Shyamgit11/TRACELENS/raw/main/docs/images/database.svg" alt="Entity relationship diagram"></p>
+<h2>Tables worth knowing</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>log_entries</code>, <code>metric_windows</code></td>
+<td>Partitioned by day on <code>ts</code>. PostgreSQL requires the partition key inside the primary key, so it is (<code>id</code>, <code>ts</code>). A default partition catches unexpected dates.</td>
+</tr>
+<tr>
+<td><code>log_groups</code></td>
+<td>Unique on (<code>service_id</code>, <code>fingerprint</code>). Counts are updated with an upsert, in sorted order, so that parallel batches cannot deadlock.</td>
+</tr>
+<tr>
+<td><code>ingest_batches</code></td>
+<td>Batch IDs seen in the last two days, for idempotent ingestion</td>
+</tr>
+<tr>
+<td><code>heartbeats</code></td>
+<td>One row per service and 15-second slot. Availability is healthy slots divided by expected slots.</td>
+</tr>
+<tr>
+<td><code>detector_models</code></td>
+<td>What each trained detector saw: range, sample count and threshold. Models take well under a second to fit, so they are refitted and never stored.</td>
+</tr>
+<tr>
+<td><code>incidents</code></td>
+<td>Numbered per project under a row lock. <code>version</code> prevents lost updates.</td>
+</tr>
+<tr>
+<td><code>incident_logs</code></td>
+<td>Redacted copies, because raw logs expire before incidents do</td>
+</tr>
+<tr>
+<td><code>investigations</code></td>
+<td>The full evidence, the result, the model, the prompt version and token counts, so any answer can be checked later</td>
+</tr>
+<tr>
+<td><code>audit_events</code></td>
+<td>Who changed members, keys and settings. Secrets are never written to it.</td>
+</tr>
+<tr>
+<td><code>job_runs</code></td>
+<td>The last start, success and error of each scheduled job</td>
+</tr>
+<tr>
+<td><code>incident_memories</code></td>
+<td>Confirmed causes with a 384-value embedding and the name of the model that made it. Vectors from different models are never compared.</td>
+</tr>
+</tbody></table></div>
+<h2>Search</h2>
+<ul>
+<li><strong>Logs:</strong> a generated <code>tsvector</code> column with a GIN index and the <code>simple</code> configuration, which keeps identifiers intact. The last word matches as a prefix.</li>
+<li><strong>Pages:</strong> the cursor is (<code>ts</code>, <code>id</code>), so new logs do not shift the results.</li>
+<li><strong>Incidents:</strong> exact cosine search inside one project. Collections are small, and pgvector applies filters after an approximate index scan, so an index would cost accuracy and save little.</li>
+</ul>
+<h2>Migrations</h2>
+<p><code>alembic upgrade head</code> creates everything, including the <code>vector</code> extension. CI runs <code>alembic check</code> to confirm that models and migrations agree. Daily partitions are created by the application at startup and by an hourly task.</p>
+</article></div></main><footer class="border-t border-line"><div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><p class="inline-flex items-center gap-2 font-display text-lg font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</p><p class="mt-3 max-w-72 text-[15px] text-soft">Independently developed and released under the MIT licence.</p><p class="mt-4 font-mono text-[13px] text-soft">Version <!-- -->0.1.0<!-- -->, early release</p></div><nav aria-label="Project"><p class="mb-3 text-[15px] font-medium">Project</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-block py-1 transition-colors hover:text-ink">Source code</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/releases" class="inline-block py-1 transition-colors hover:text-ink">Releases</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS#roadmap" class="inline-block py-1 transition-colors hover:text-ink">Roadmap</a></li></ul></nav><nav aria-label="Learn"><p class="mb-3 text-[15px] font-medium">Learn</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="../docs/quick-start.html" class="inline-block py-1 transition-colors hover:text-ink">Quick start</a></li><li><a href="../docs/ai-pipeline.html" class="inline-block py-1 transition-colors hover:text-ink">AI pipeline</a></li><li><a href="../docs/ml-methodology.html" class="inline-block py-1 transition-colors hover:text-ink">Detection method</a></li><li><a href="../docs/security.html" class="inline-block py-1 transition-colors hover:text-ink">Security</a></li></ul></nav><nav aria-label="Community"><p class="mb-3 text-[15px] font-medium">Community</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS/issues" class="inline-block py-1 transition-colors hover:text-ink">Issues</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/discussions" class="inline-block py-1 transition-colors hover:text-ink">Discussions</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/blob/main/CONTRIBUTING.md" class="inline-block py-1 transition-colors hover:text-ink">Contributing</a></li></ul></nav></div></footer></div>
+    <script type="application/json" id="page-data">{"doc":{"slug":"database","title":"Database","html":"\u003ch1>Database\u003c/h1>\n\u003cp>Twenty-three tables. The project is the isolation boundary: every row belongs to one, directly or through its service.\u003c/p>\n\u003cp>\u003cimg src=\"https://github.com/Shyamgit11/TRACELENS/raw/main/docs/images/database.svg\" alt=\"Entity relationship diagram\">\u003c/p>\n\u003ch2>Tables worth knowing\u003c/h2>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Table\u003c/th>\n\u003cth>Notes\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>log_entries\u003c/code>, \u003ccode>metric_windows\u003c/code>\u003c/td>\n\u003ctd>Partitioned by day on \u003ccode>ts\u003c/code>. PostgreSQL requires the partition key inside the primary key, so it is (\u003ccode>id\u003c/code>, \u003ccode>ts\u003c/code>). A default partition catches unexpected dates.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>log_groups\u003c/code>\u003c/td>\n\u003ctd>Unique on (\u003ccode>service_id\u003c/code>, \u003ccode>fingerprint\u003c/code>). Counts are updated with an upsert, in sorted order, so that parallel batches cannot deadlock.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>ingest_batches\u003c/code>\u003c/td>\n\u003ctd>Batch IDs seen in the last two days, for idempotent ingestion\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>heartbeats\u003c/code>\u003c/td>\n\u003ctd>One row per service and 15-second slot. Availability is healthy slots divided by expected slots.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>detector_models\u003c/code>\u003c/td>\n\u003ctd>What each trained detector saw: range, sample count and threshold. Models take well under a second to fit, so they are refitted and never stored.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>incidents\u003c/code>\u003c/td>\n\u003ctd>Numbered per project under a row lock. \u003ccode>version\u003c/code> prevents lost updates.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>incident_logs\u003c/code>\u003c/td>\n\u003ctd>Redacted copies, because raw logs expire before incidents do\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>investigations\u003c/code>\u003c/td>\n\u003ctd>The full evidence, the result, the model, the prompt version and token counts, so any answer can be checked later\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>audit_events\u003c/code>\u003c/td>\n\u003ctd>Who changed members, keys and settings. Secrets are never written to it.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>job_runs\u003c/code>\u003c/td>\n\u003ctd>The last start, success and error of each scheduled job\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>incident_memories\u003c/code>\u003c/td>\n\u003ctd>Confirmed causes with a 384-value embedding and the name of the model that made it. Vectors from different models are never compared.\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch2>Search\u003c/h2>\n\u003cul>\n\u003cli>\u003cstrong>Logs:\u003c/strong> a generated \u003ccode>tsvector\u003c/code> column with a GIN index and the \u003ccode>simple\u003c/code> configuration, which keeps identifiers intact. The last word matches as a prefix.\u003c/li>\n\u003cli>\u003cstrong>Pages:\u003c/strong> the cursor is (\u003ccode>ts\u003c/code>, \u003ccode>id\u003c/code>), so new logs do not shift the results.\u003c/li>\n\u003cli>\u003cstrong>Incidents:\u003c/strong> exact cosine search inside one project. Collections are small, and pgvector applies filters after an approximate index scan, so an index would cost accuracy and save little.\u003c/li>\n\u003c/ul>\n\u003ch2>Migrations\u003c/h2>\n\u003cp>\u003ccode>alembic upgrade head\u003c/code> creates everything, including the \u003ccode>vector\u003c/code> extension. CI runs \u003ccode>alembic check\u003c/code> to confirm that models and migrations agree. Daily partitions are created by the application at startup and by an hourly task.\u003c/p>\n"},"docs":[{"slug":"quick-start","title":"Quick start"},{"slug":"sdk","title":"Python SDK"},{"slug":"api","title":"API"},{"slug":"architecture-document","title":"System architecture"},{"slug":"database","title":"Database"},{"slug":"ai-pipeline","title":"AI pipeline"},{"slug":"ml-methodology","title":"Detection method"},{"slug":"security","title":"Security"},{"slug":"reliability","title":"Delivery and recovery"},{"slug":"deployment","title":"Deployment"},{"slug":"production-readiness","title":"Production readiness"}]}</script>
+  </body>
+</html>

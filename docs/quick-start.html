@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07090d" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>Quick start: run it with Docker Compose | TraceLens</title>
+    <meta name="description" content="Run TraceLens on your own computer with Docker Compose, start the sample shop, inject a failure and watch the incident open." />
+    <meta property="og:title" content="Quick start: run it with Docker Compose | TraceLens" />
+    <meta property="og:description" content="Run TraceLens on your own computer with Docker Compose, start the sample shop, inject a failure and watch the incident open." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://Shyamgit11.github.io/TRACELENS/docs/quick-start.html" />
+    <meta property="og:url" content="https://Shyamgit11.github.io/TRACELENS/docs/quick-start.html" />
+    <meta property="og:image" content="https://Shyamgit11.github.io/TRACELENS/media/card.png" />
+    <meta property="og:site_name" content="TraceLens" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Quick start: run it with Docker Compose","description":"Run TraceLens on your own computer with Docker Compose, start the sample shop, inject a failure and watch the incident open.","url":"https://Shyamgit11.github.io/TRACELENS/docs/quick-start.html","isPartOf":{"@type":"WebSite","name":"TraceLens","url":"https://Shyamgit11.github.io/TRACELENS/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TraceLens","item":"https://Shyamgit11.github.io/TRACELENS/"},{"@type":"ListItem","position":2,"name":"Quick start: run it with Docker Compose","item":"https://Shyamgit11.github.io/TRACELENS/docs/quick-start.html"}]}]}</script>
+    <script type="module" crossorigin src="../assets/index-D9YcpNj9.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-phwWM7Yg.css">
+  </head>
+  <body>
+    <div id="root" data-page="doc"><a href="#main" class="sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:text-page">Skip to content</a><header class="sticky top-0 z-40 border-b border-line/70 bg-page/85 backdrop-blur-md"><div class="wrap flex h-16 items-center justify-between"><a href="../index.html" class="inline-flex items-center gap-2 font-display text-[17px] font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</a><nav aria-label="Main" class="hidden items-center gap-8 text-[15px] text-soft md:flex"><a href="../index.html#product" class="transition-colors hover:text-ink">Product</a><a href="../architecture.html" class="transition-colors hover:text-ink">Architecture</a><a href="../docs/quick-start.html" class="transition-colors hover:text-ink">Documentation</a><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-flex items-center gap-2 text-ink transition-colors hover:text-link"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49C3.8 14.2 3.33 12.66 3.33 12.66c-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.88.5-1.08-1.77-.2-3.63-.89-3.63-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.74-3.65 3.94.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"></path></svg>GitHub</a></nav><button type="button" class="-mr-2.5 grid size-11 place-items-center md:hidden" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></header><main id="main"><div class="wrap grid gap-10 py-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 lg:py-16"><nav aria-label="Documentation" class="lg:sticky lg:top-24 lg:self-start"><ul class="flex flex-wrap gap-x-5 gap-y-1 text-[15px] lg:block lg:space-y-1"><li><a href="quick-start.html" aria-current="page" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Quick start</a></li><li><a href="sdk.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Python SDK</a></li><li><a href="api.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">API</a></li><li><a href="architecture-document.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">System architecture</a></li><li><a href="database.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Database</a></li><li><a href="ai-pipeline.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">AI pipeline</a></li><li><a href="ml-methodology.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Detection method</a></li><li><a href="security.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Security</a></li><li><a href="reliability.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Delivery and recovery</a></li><li><a href="deployment.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Deployment</a></li><li><a href="production-readiness.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Production readiness</a></li></ul></nav><article class="prose min-w-0"><h1>Quick start</h1>
+<p>You need Docker with Compose, about 4 GB of free memory, and Git.</p>
+<pre><code class="language-bash">git clone https://github.com/Shyamgit11/TRACELENS.git
+cd TRACELENS
+scripts/setup-env.sh
+docker compose --profile demo up --build
+</code></pre>
+<p><code>setup-env.sh</code> creates <code>.env</code> with random secrets. Open <a href="http://localhost:8080">http://localhost:8080</a> and sign in as <code>demo@tracelens.dev</code> with the <code>TRACELENS_DEMO_PASSWORD</code> from <code>.env</code>.</p>
+<p>The sample shop is <strong>simulated</strong>: four small services that call each other and send real telemetry about themselves.</p>
+<h2>Break something</h2>
+<p>Give the detector about 15 minutes to learn what normal looks like, then:</p>
+<pre><code class="language-bash">docker compose --profile demo --profile tools run --rm simulate start payments database --seconds 300
+</code></pre>
+<p>Within about two minutes an incident opens. The evidence report follows 45 seconds later.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>start payments database</code></td>
+<td>Refused database connections</td>
+</tr>
+<tr>
+<td><code>start inventory latency</code></td>
+<td>Slow queries</td>
+</tr>
+<tr>
+<td><code>start payments errors</code></td>
+<td>HTTP 500 responses</td>
+</tr>
+<tr>
+<td><code>start orders memory</code></td>
+<td>A growing cache that really uses memory</td>
+</tr>
+<tr>
+<td><code>traffic --factor 3</code></td>
+<td>Three times the requests</td>
+</tr>
+<tr>
+<td><code>stop</code></td>
+<td>Ends every failure</td>
+</tr>
+</tbody></table></div>
+<h2>Use an AI provider</h2>
+<p>Set these in <code>.env</code>, then run <code>docker compose up -d</code>:</p>
+<pre><code class="language-bash">TRACELENS_LLM_PROVIDER=anthropic
+TRACELENS_LLM_API_KEY=your-key
+</code></pre>
+<p>For a local model, use <code>openai_compatible</code> with <code>TRACELENS_LLM_BASE_URL</code>. Without a provider, everything else works.</p>
+<h2>Without Docker</h2>
+<p>You need Python 3.12 or later, Node.js 22, PostgreSQL 16 with pgvector, and Redis 7.</p>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -e &quot;backend[dev]&quot; -e sdk/python
+# Create the role and the databases tracelens and tracelens_test.
+# Without superuser rights, run CREATE EXTENSION vector in both first.
+scripts/dev.sh start
+cd frontend &amp;&amp; npm ci &amp;&amp; npm run dev      # http://localhost:5173
+</code></pre>
+<h2>Tests</h2>
+<pre><code class="language-bash">pytest                                    # Backend and SDK, against real PostgreSQL and Redis
+cd frontend &amp;&amp; npm test                   # Interface logic
+TRACELENS_LIVE=1 pytest tests/integration -s   # Injects every failure. About 25 minutes.
+python evaluation/detection.py            # Detection quality on synthetic data
+</code></pre>
+<p>The tests erase the database named in <code>TRACELENS_TEST_DATABASE_URL</code>, and refuse a name without &quot;test&quot; in it.</p>
+<h2>If something goes wrong</h2>
+<ul>
+<li><strong>Port 8080 is taken:</strong> set <code>TRACELENS_PORT</code> in <code>.env</code>.</li>
+<li><strong>&quot;run scripts/setup-env.sh first&quot;:</strong> <code>.env</code> is missing or has no secrets.</li>
+<li><strong>No incident appears:</strong> the baseline needs about 15 minutes. Check <code>docker compose logs worker</code>.</li>
+<li><strong>You are signed out at every reload:</strong> <code>TRACELENS_COOKIE_SECURE=true</code> needs HTTPS.</li>
+</ul>
+</article></div></main><footer class="border-t border-line"><div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><p class="inline-flex items-center gap-2 font-display text-lg font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</p><p class="mt-3 max-w-72 text-[15px] text-soft">Independently developed and released under the MIT licence.</p><p class="mt-4 font-mono text-[13px] text-soft">Version <!-- -->0.1.0<!-- -->, early release</p></div><nav aria-label="Project"><p class="mb-3 text-[15px] font-medium">Project</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-block py-1 transition-colors hover:text-ink">Source code</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/releases" class="inline-block py-1 transition-colors hover:text-ink">Releases</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS#roadmap" class="inline-block py-1 transition-colors hover:text-ink">Roadmap</a></li></ul></nav><nav aria-label="Learn"><p class="mb-3 text-[15px] font-medium">Learn</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="../docs/quick-start.html" class="inline-block py-1 transition-colors hover:text-ink">Quick start</a></li><li><a href="../docs/ai-pipeline.html" class="inline-block py-1 transition-colors hover:text-ink">AI pipeline</a></li><li><a href="../docs/ml-methodology.html" class="inline-block py-1 transition-colors hover:text-ink">Detection method</a></li><li><a href="../docs/security.html" class="inline-block py-1 transition-colors hover:text-ink">Security</a></li></ul></nav><nav aria-label="Community"><p class="mb-3 text-[15px] font-medium">Community</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS/issues" class="inline-block py-1 transition-colors hover:text-ink">Issues</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/discussions" class="inline-block py-1 transition-colors hover:text-ink">Discussions</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/blob/main/CONTRIBUTING.md" class="inline-block py-1 transition-colors hover:text-ink">Contributing</a></li></ul></nav></div></footer></div>
+    <script type="application/json" id="page-data">{"doc":{"slug":"quick-start","title":"Quick start","html":"\u003ch1>Quick start\u003c/h1>\n\u003cp>You need Docker with Compose, about 4 GB of free memory, and Git.\u003c/p>\n\u003cpre>\u003ccode class=\"language-bash\">git clone https://github.com/Shyamgit11/TRACELENS.git\ncd TRACELENS\nscripts/setup-env.sh\ndocker compose --profile demo up --build\n\u003c/code>\u003c/pre>\n\u003cp>\u003ccode>setup-env.sh\u003c/code> creates \u003ccode>.env\u003c/code> with random secrets. Open \u003ca href=\"http://localhost:8080\">http://localhost:8080\u003c/a> and sign in as \u003ccode>demo@tracelens.dev\u003c/code> with the \u003ccode>TRACELENS_DEMO_PASSWORD\u003c/code> from \u003ccode>.env\u003c/code>.\u003c/p>\n\u003cp>The sample shop is \u003cstrong>simulated\u003c/strong>: four small services that call each other and send real telemetry about themselves.\u003c/p>\n\u003ch2>Break something\u003c/h2>\n\u003cp>Give the detector about 15 minutes to learn what normal looks like, then:\u003c/p>\n\u003cpre>\u003ccode class=\"language-bash\">docker compose --profile demo --profile tools run --rm simulate start payments database --seconds 300\n\u003c/code>\u003c/pre>\n\u003cp>Within about two minutes an incident opens. The evidence report follows 45 seconds later.\u003c/p>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Command\u003c/th>\n\u003cth>Effect\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>start payments database\u003c/code>\u003c/td>\n\u003ctd>Refused database connections\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>start inventory latency\u003c/code>\u003c/td>\n\u003ctd>Slow queries\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>start payments errors\u003c/code>\u003c/td>\n\u003ctd>HTTP 500 responses\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>start orders memory\u003c/code>\u003c/td>\n\u003ctd>A growing cache that really uses memory\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>traffic --factor 3\u003c/code>\u003c/td>\n\u003ctd>Three times the requests\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>stop\u003c/code>\u003c/td>\n\u003ctd>Ends every failure\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch2>Use an AI provider\u003c/h2>\n\u003cp>Set these in \u003ccode>.env\u003c/code>, then run \u003ccode>docker compose up -d\u003c/code>:\u003c/p>\n\u003cpre>\u003ccode class=\"language-bash\">TRACELENS_LLM_PROVIDER=anthropic\nTRACELENS_LLM_API_KEY=your-key\n\u003c/code>\u003c/pre>\n\u003cp>For a local model, use \u003ccode>openai_compatible\u003c/code> with \u003ccode>TRACELENS_LLM_BASE_URL\u003c/code>. Without a provider, everything else works.\u003c/p>\n\u003ch2>Without Docker\u003c/h2>\n\u003cp>You need Python 3.12 or later, Node.js 22, PostgreSQL 16 with pgvector, and Redis 7.\u003c/p>\n\u003cpre>\u003ccode class=\"language-bash\">python -m venv .venv &amp;&amp; source .venv/bin/activate\npip install -e &quot;backend[dev]&quot; -e sdk/python\n# Create the role and the databases tracelens and tracelens_test.\n# Without superuser rights, run CREATE EXTENSION vector in both first.\nscripts/dev.sh start\ncd frontend &amp;&amp; npm ci &amp;&amp; npm run dev      # http://localhost:5173\n\u003c/code>\u003c/pre>\n\u003ch2>Tests\u003c/h2>\n\u003cpre>\u003ccode class=\"language-bash\">pytest                                    # Backend and SDK, against real PostgreSQL and Redis\ncd frontend &amp;&amp; npm test                   # Interface logic\nTRACELENS_LIVE=1 pytest tests/integration -s   # Injects every failure. About 25 minutes.\npython evaluation/detection.py            # Detection quality on synthetic data\n\u003c/code>\u003c/pre>\n\u003cp>The tests erase the database named in \u003ccode>TRACELENS_TEST_DATABASE_URL\u003c/code>, and refuse a name without &quot;test&quot; in it.\u003c/p>\n\u003ch2>If something goes wrong\u003c/h2>\n\u003cul>\n\u003cli>\u003cstrong>Port 8080 is taken:\u003c/strong> set \u003ccode>TRACELENS_PORT\u003c/code> in \u003ccode>.env\u003c/code>.\u003c/li>\n\u003cli>\u003cstrong>&quot;run scripts/setup-env.sh first&quot;:\u003c/strong> \u003ccode>.env\u003c/code> is missing or has no secrets.\u003c/li>\n\u003cli>\u003cstrong>No incident appears:\u003c/strong> the baseline needs about 15 minutes. Check \u003ccode>docker compose logs worker\u003c/code>.\u003c/li>\n\u003cli>\u003cstrong>You are signed out at every reload:\u003c/strong> \u003ccode>TRACELENS_COOKIE_SECURE=true\u003c/code> needs HTTPS.\u003c/li>\n\u003c/ul>\n"},"docs":[{"slug":"quick-start","title":"Quick start"},{"slug":"sdk","title":"Python SDK"},{"slug":"api","title":"API"},{"slug":"architecture-document","title":"System architecture"},{"slug":"database","title":"Database"},{"slug":"ai-pipeline","title":"AI pipeline"},{"slug":"ml-methodology","title":"Detection method"},{"slug":"security","title":"Security"},{"slug":"reliability","title":"Delivery and recovery"},{"slug":"deployment","title":"Deployment"},{"slug":"production-readiness","title":"Production readiness"}]}</script>
+  </body>
+</html>

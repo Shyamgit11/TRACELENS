@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07090d" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>Delivery guarantees and recovery | TraceLens</title>
+    <meta name="description" content="What TraceLens guarantees when Redis, a worker or the database fails, and how lost jobs come back." />
+    <meta property="og:title" content="Delivery guarantees and recovery | TraceLens" />
+    <meta property="og:description" content="What TraceLens guarantees when Redis, a worker or the database fails, and how lost jobs come back." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://Shyamgit11.github.io/TRACELENS/docs/reliability.html" />
+    <meta property="og:url" content="https://Shyamgit11.github.io/TRACELENS/docs/reliability.html" />
+    <meta property="og:image" content="https://Shyamgit11.github.io/TRACELENS/media/card.png" />
+    <meta property="og:site_name" content="TraceLens" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Delivery guarantees and recovery","description":"What TraceLens guarantees when Redis, a worker or the database fails, and how lost jobs come back.","url":"https://Shyamgit11.github.io/TRACELENS/docs/reliability.html","isPartOf":{"@type":"WebSite","name":"TraceLens","url":"https://Shyamgit11.github.io/TRACELENS/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TraceLens","item":"https://Shyamgit11.github.io/TRACELENS/"},{"@type":"ListItem","position":2,"name":"Delivery guarantees and recovery","item":"https://Shyamgit11.github.io/TRACELENS/docs/reliability.html"}]}]}</script>
+    <script type="module" crossorigin src="../assets/index-D9YcpNj9.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-phwWM7Yg.css">
+  </head>
+  <body>
+    <div id="root" data-page="doc"><a href="#main" class="sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:text-page">Skip to content</a><header class="sticky top-0 z-40 border-b border-line/70 bg-page/85 backdrop-blur-md"><div class="wrap flex h-16 items-center justify-between"><a href="../index.html" class="inline-flex items-center gap-2 font-display text-[17px] font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</a><nav aria-label="Main" class="hidden items-center gap-8 text-[15px] text-soft md:flex"><a href="../index.html#product" class="transition-colors hover:text-ink">Product</a><a href="../architecture.html" class="transition-colors hover:text-ink">Architecture</a><a href="../docs/quick-start.html" class="transition-colors hover:text-ink">Documentation</a><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-flex items-center gap-2 text-ink transition-colors hover:text-link"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49C3.8 14.2 3.33 12.66 3.33 12.66c-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.88.5-1.08-1.77-.2-3.63-.89-3.63-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.74-3.65 3.94.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"></path></svg>GitHub</a></nav><button type="button" class="-mr-2.5 grid size-11 place-items-center md:hidden" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></header><main id="main"><div class="wrap grid gap-10 py-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 lg:py-16"><nav aria-label="Documentation" class="lg:sticky lg:top-24 lg:self-start"><ul class="flex flex-wrap gap-x-5 gap-y-1 text-[15px] lg:block lg:space-y-1"><li><a href="quick-start.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Quick start</a></li><li><a href="sdk.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Python SDK</a></li><li><a href="api.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">API</a></li><li><a href="architecture-document.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">System architecture</a></li><li><a href="database.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Database</a></li><li><a href="ai-pipeline.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">AI pipeline</a></li><li><a href="ml-methodology.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Detection method</a></li><li><a href="security.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Security</a></li><li><a href="reliability.html" aria-current="page" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Delivery and recovery</a></li><li><a href="deployment.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Deployment</a></li><li><a href="production-readiness.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Production readiness</a></li></ul></nav><article class="prose min-w-0"><h1>Delivery and recovery</h1>
+<h2>What is guaranteed</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Guarantee</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Service to SDK</td>
+<td>None. The SDK keeps a limited queue in memory. When it is full, the oldest logs are dropped and counted. When the process dies, its queue is lost.</td>
+</tr>
+<tr>
+<td>SDK to database</td>
+<td>At least once while the SDK runs. It sends a batch again until it gets an answer, and the batch ID stops it from being counted twice. IDs are kept for two days.</td>
+</tr>
+<tr>
+<td>Anomaly to incident</td>
+<td>Repeated every 15 seconds from stored data, so a missed run is caught up by the next one</td>
+</tr>
+<tr>
+<td>Incident to investigation</td>
+<td>At least once. The same run may start twice after a crash, and a claim in the database stops two workers from doing it together.</td>
+</tr>
+<tr>
+<td>Live updates</td>
+<td>None. A notice can be lost, so the interface also refreshes on a timer.</td>
+</tr>
+</tbody></table></div>
+<p>Nothing here is exactly once, and there is no high availability: one database, one Redis, one server.</p>
+<h2>How a lost job comes back</h2>
+<p>An investigation is a row in PostgreSQL before it is a message in Redis. Every minute, <code>recover</code> looks for rows that have waited or run for too long and sends them again. After several attempts the run fails with a reason that the interface shows.</p>
+<h2>Outages that were tested</h2>
+<p>On a development machine, January 2027:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Redis stopped for about a minute</td>
+<td>Telemetry kept arriving at its normal rate. <code>/health/ready</code> returned 503 and <code>/health/live</code> 200. Detection paused, and continued by itself.</td>
+</tr>
+<tr>
+<td>Worker killed and its message deleted from Redis</td>
+<td>The run was sent again after about three minutes and finished. It was counted as one redelivery.</td>
+</tr>
+<tr>
+<td>Backup restored into an empty database, and over existing data</td>
+<td>Row counts matched and migrations agreed. CI repeats the second case with Docker.</td>
+</tr>
+<tr>
+<td>Damaged backup restored</td>
+<td>Refused. The existing data stayed.</td>
+</tr>
+</tbody></table></div>
+<p><code>tests/backend/test_operations.py</code> repeats the recovery rules on every change.</p>
+<p><strong>Not tested:</strong> failure of the whole server, a full disk, loss of the PostgreSQL volume, and days of continuous load.</p>
+</article></div></main><footer class="border-t border-line"><div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><p class="inline-flex items-center gap-2 font-display text-lg font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</p><p class="mt-3 max-w-72 text-[15px] text-soft">Independently developed and released under the MIT licence.</p><p class="mt-4 font-mono text-[13px] text-soft">Version <!-- -->0.1.0<!-- -->, early release</p></div><nav aria-label="Project"><p class="mb-3 text-[15px] font-medium">Project</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-block py-1 transition-colors hover:text-ink">Source code</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/releases" class="inline-block py-1 transition-colors hover:text-ink">Releases</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS#roadmap" class="inline-block py-1 transition-colors hover:text-ink">Roadmap</a></li></ul></nav><nav aria-label="Learn"><p class="mb-3 text-[15px] font-medium">Learn</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="../docs/quick-start.html" class="inline-block py-1 transition-colors hover:text-ink">Quick start</a></li><li><a href="../docs/ai-pipeline.html" class="inline-block py-1 transition-colors hover:text-ink">AI pipeline</a></li><li><a href="../docs/ml-methodology.html" class="inline-block py-1 transition-colors hover:text-ink">Detection method</a></li><li><a href="../docs/security.html" class="inline-block py-1 transition-colors hover:text-ink">Security</a></li></ul></nav><nav aria-label="Community"><p class="mb-3 text-[15px] font-medium">Community</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS/issues" class="inline-block py-1 transition-colors hover:text-ink">Issues</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/discussions" class="inline-block py-1 transition-colors hover:text-ink">Discussions</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/blob/main/CONTRIBUTING.md" class="inline-block py-1 transition-colors hover:text-ink">Contributing</a></li></ul></nav></div></footer></div>
+    <script type="application/json" id="page-data">{"doc":{"slug":"reliability","title":"Delivery and recovery","html":"\u003ch1>Delivery and recovery\u003c/h1>\n\u003ch2>What is guaranteed\u003c/h2>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Step\u003c/th>\n\u003cth>Guarantee\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>Service to SDK\u003c/td>\n\u003ctd>None. The SDK keeps a limited queue in memory. When it is full, the oldest logs are dropped and counted. When the process dies, its queue is lost.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>SDK to database\u003c/td>\n\u003ctd>At least once while the SDK runs. It sends a batch again until it gets an answer, and the batch ID stops it from being counted twice. IDs are kept for two days.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>Anomaly to incident\u003c/td>\n\u003ctd>Repeated every 15 seconds from stored data, so a missed run is caught up by the next one\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>Incident to investigation\u003c/td>\n\u003ctd>At least once. The same run may start twice after a crash, and a claim in the database stops two workers from doing it together.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>Live updates\u003c/td>\n\u003ctd>None. A notice can be lost, so the interface also refreshes on a timer.\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Nothing here is exactly once, and there is no high availability: one database, one Redis, one server.\u003c/p>\n\u003ch2>How a lost job comes back\u003c/h2>\n\u003cp>An investigation is a row in PostgreSQL before it is a message in Redis. Every minute, \u003ccode>recover\u003c/code> looks for rows that have waited or run for too long and sends them again. After several attempts the run fails with a reason that the interface shows.\u003c/p>\n\u003ch2>Outages that were tested\u003c/h2>\n\u003cp>On a development machine, January 2027:\u003c/p>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Test\u003c/th>\n\u003cth>Result\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>Redis stopped for about a minute\u003c/td>\n\u003ctd>Telemetry kept arriving at its normal rate. \u003ccode>/health/ready\u003c/code> returned 503 and \u003ccode>/health/live\u003c/code> 200. Detection paused, and continued by itself.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>Worker killed and its message deleted from Redis\u003c/td>\n\u003ctd>The run was sent again after about three minutes and finished. It was counted as one redelivery.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>Backup restored into an empty database, and over existing data\u003c/td>\n\u003ctd>Row counts matched and migrations agreed. CI repeats the second case with Docker.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>Damaged backup restored\u003c/td>\n\u003ctd>Refused. The existing data stayed.\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>\u003ccode>tests/backend/test_operations.py\u003c/code> repeats the recovery rules on every change.\u003c/p>\n\u003cp>\u003cstrong>Not tested:\u003c/strong> failure of the whole server, a full disk, loss of the PostgreSQL volume, and days of continuous load.\u003c/p>\n"},"docs":[{"slug":"quick-start","title":"Quick start"},{"slug":"sdk","title":"Python SDK"},{"slug":"api","title":"API"},{"slug":"architecture-document","title":"System architecture"},{"slug":"database","title":"Database"},{"slug":"ai-pipeline","title":"AI pipeline"},{"slug":"ml-methodology","title":"Detection method"},{"slug":"security","title":"Security"},{"slug":"reliability","title":"Delivery and recovery"},{"slug":"deployment","title":"Deployment"},{"slug":"production-readiness","title":"Production readiness"}]}</script>
+  </body>
+</html>

@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07090d" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>REST API reference | TraceLens</title>
+    <meta name="description" content="Reference for the TraceLens REST API: authentication, telemetry ingestion, log search, metrics, incidents and investigations." />
+    <meta property="og:title" content="REST API reference | TraceLens" />
+    <meta property="og:description" content="Reference for the TraceLens REST API: authentication, telemetry ingestion, log search, metrics, incidents and investigations." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://Shyamgit11.github.io/TRACELENS/docs/api.html" />
+    <meta property="og:url" content="https://Shyamgit11.github.io/TRACELENS/docs/api.html" />
+    <meta property="og:image" content="https://Shyamgit11.github.io/TRACELENS/media/card.png" />
+    <meta property="og:site_name" content="TraceLens" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"REST API reference","description":"Reference for the TraceLens REST API: authentication, telemetry ingestion, log search, metrics, incidents and investigations.","url":"https://Shyamgit11.github.io/TRACELENS/docs/api.html","isPartOf":{"@type":"WebSite","name":"TraceLens","url":"https://Shyamgit11.github.io/TRACELENS/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TraceLens","item":"https://Shyamgit11.github.io/TRACELENS/"},{"@type":"ListItem","position":2,"name":"REST API reference","item":"https://Shyamgit11.github.io/TRACELENS/docs/api.html"}]}]}</script>
+    <script type="module" crossorigin src="../assets/index-D9YcpNj9.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-phwWM7Yg.css">
+  </head>
+  <body>
+    <div id="root" data-page="doc"><a href="#main" class="sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:text-page">Skip to content</a><header class="sticky top-0 z-40 border-b border-line/70 bg-page/85 backdrop-blur-md"><div class="wrap flex h-16 items-center justify-between"><a href="../index.html" class="inline-flex items-center gap-2 font-display text-[17px] font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</a><nav aria-label="Main" class="hidden items-center gap-8 text-[15px] text-soft md:flex"><a href="../index.html#product" class="transition-colors hover:text-ink">Product</a><a href="../architecture.html" class="transition-colors hover:text-ink">Architecture</a><a href="../docs/quick-start.html" class="transition-colors hover:text-ink">Documentation</a><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-flex items-center gap-2 text-ink transition-colors hover:text-link"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49C3.8 14.2 3.33 12.66 3.33 12.66c-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.88.5-1.08-1.77-.2-3.63-.89-3.63-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.74-3.65 3.94.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"></path></svg>GitHub</a></nav><button type="button" class="-mr-2.5 grid size-11 place-items-center md:hidden" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></header><main id="main"><div class="wrap grid gap-10 py-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 lg:py-16"><nav aria-label="Documentation" class="lg:sticky lg:top-24 lg:self-start"><ul class="flex flex-wrap gap-x-5 gap-y-1 text-[15px] lg:block lg:space-y-1"><li><a href="quick-start.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Quick start</a></li><li><a href="sdk.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Python SDK</a></li><li><a href="api.html" aria-current="page" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">API</a></li><li><a href="architecture-document.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">System architecture</a></li><li><a href="database.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Database</a></li><li><a href="ai-pipeline.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">AI pipeline</a></li><li><a href="ml-methodology.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Detection method</a></li><li><a href="security.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Security</a></li><li><a href="reliability.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Delivery and recovery</a></li><li><a href="deployment.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Deployment</a></li><li><a href="production-readiness.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Production readiness</a></li></ul></nav><article class="prose min-w-0"><h1>API</h1>
+<p>Generated from the application by <code>python scripts/generate_api_docs.py</code>. The complete schema is in
+<a href="https://github.com/Shyamgit11/TRACELENS/blob/main/docs/api/openapi.json">openapi.json</a>. A development server also shows it at <code>/api/docs</code>.</p>
+<h2>Access</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Routes</th>
+<th>Send</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/ingest/...</code></td>
+<td><code>X-API-Key: tl_...</code>, created in Settings. It cannot read anything.</td>
+</tr>
+<tr>
+<td>Everything else</td>
+<td><code>Authorization: Bearer ...</code>, from <code>/auth/login</code></td>
+</tr>
+</tbody></table></div>
+<h2>Send logs</h2>
+<pre><code class="language-bash">curl http://localhost:8080/api/v1/ingest/logs \
+  -H &quot;X-API-Key: $TRACELENS_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{
+    &quot;batch_id&quot;: &quot;&#39;&quot;$(uuidgen)&quot;&#39;&quot;,
+    &quot;service&quot;: &quot;payments&quot;,
+    &quot;environment&quot;: &quot;production&quot;,
+    &quot;items&quot;: [{
+      &quot;ts&quot;: &quot;&#39;&quot;$(date -u +%Y-%m-%dT%H:%M:%SZ)&quot;&#39;&quot;,
+      &quot;level&quot;: &quot;ERROR&quot;,
+      &quot;message&quot;: &quot;Charge failed for order 4412&quot;,
+      &quot;attributes&quot;: {&quot;order_id&quot;: 4412}
+    }]
+  }&#39;
+</code></pre>
+<pre><code class="language-json">{&quot;accepted&quot;: 1, &quot;rejected&quot;: [], &quot;duplicate&quot;: false}
+</code></pre>
+<p>Valid items are stored even when others are rejected. <code>rejected</code> holds the position and reason of
+each. Sending the same <code>batch_id</code> again returns <code>&quot;duplicate&quot;: true</code> and stores nothing.</p>
+<h2>Send metrics</h2>
+<p>One item is a 10-second window for one endpoint. <code>latency_histogram</code> counts requests per bucket, with
+upper bounds of 5, 10, 25, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000 and
+10000 ms, plus one last bucket for anything slower. An item without <code>endpoint</code> carries <code>cpu_pct</code> and
+<code>memory_pct</code>.</p>
+<h2>Read</h2>
+<pre><code class="language-bash">curl &quot;http://localhost:8080/api/v1/projects/$PROJECT/logs?level=ERROR&amp;q=charge+failed&quot; \
+  -H &quot;Authorization: Bearer $TOKEN&quot;
+</code></pre>
+<p>Lists that cover a time range accept <code>from</code> and <code>to</code> (ISO 8601 with a time zone), <code>service_id</code> and
+<code>environment</code>. The default is the last 30 minutes. For logs, pass <code>next_cursor</code> back as <code>cursor</code>.</p>
+<h2>Errors</h2>
+<p>Every error has the same shape:</p>
+<pre><code class="language-json">{&quot;error&quot;: {&quot;code&quot;: &quot;conflict&quot;, &quot;message&quot;: &quot;Someone else changed this incident...&quot;, &quot;request_id&quot;: &quot;...&quot;}}
+</code></pre>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>400, 422</td>
+<td>The request is not valid</td>
+</tr>
+<tr>
+<td>401</td>
+<td>Sign in again, or check the API key</td>
+</tr>
+<tr>
+<td>403</td>
+<td>Your role is too low</td>
+</tr>
+<tr>
+<td>404</td>
+<td>It does not exist, or it is in a project you cannot see</td>
+</tr>
+<tr>
+<td>409</td>
+<td>Someone else changed it first, or it already exists</td>
+</tr>
+<tr>
+<td>413</td>
+<td>More than 2 MB or 1000 items</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Too many requests. Wait for <code>Retry-After</code> seconds.</td>
+</tr>
+</tbody></table></div>
+<h2>Endpoints</h2>
+<p><code>{project_id}</code> routes need membership of that project.</p>
+<h3>Authentication</h3>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/auth/register</code></td>
+<td>Register</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/auth/login</code></td>
+<td>Login</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/auth/refresh</code></td>
+<td>Refresh</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/auth/logout</code></td>
+<td>Logout</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/auth/me</code></td>
+<td>Me</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/auth/sessions</code></td>
+<td>Every browser that is signed in to your account.</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/v1/auth/sessions/{session_id}</code></td>
+<td>End Session</td>
+</tr>
+</tbody></table></div>
+<h3>Projects</h3>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects</code></td>
+<td>List Projects</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/projects</code></td>
+<td>Create Project</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/members</code></td>
+<td>List Members</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/projects/{project_id}/members</code></td>
+<td>Add Member</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/api/v1/projects/{project_id}/members/{user_id}</code></td>
+<td>Change Role</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/v1/projects/{project_id}/members/{user_id}</code></td>
+<td>Remove Member</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/api-keys</code></td>
+<td>List Keys</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/projects/{project_id}/api-keys</code></td>
+<td>Create Key</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/projects/{project_id}/api-keys/{key_id}/rotate</code></td>
+<td>Create a replacement. The old key keeps working for 24 hours.</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/v1/projects/{project_id}/api-keys/{key_id}</code></td>
+<td>Revoke Key</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/audit</code></td>
+<td>Changes to members and API keys, newest first.</td>
+</tr>
+</tbody></table></div>
+<h3>Telemetry</h3>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/services</code></td>
+<td>Services</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/services/topology</code></td>
+<td>Topology</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/logs</code></td>
+<td>Newest first. Pass <code>next_cursor</code> back as <code>cursor</code> for the next page.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/log-groups</code></td>
+<td>Log Groups</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/metrics/overview</code></td>
+<td>Overview</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/metrics/series</code></td>
+<td>Series</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/metrics/heatmap</code></td>
+<td>Heatmap</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/metrics/endpoints</code></td>
+<td>Endpoints</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/events</code></td>
+<td>Events</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/anomalies</code></td>
+<td>Anomalies</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/anomalies/quality</code></td>
+<td>How often people agreed with confirmed detections, per method.</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/api/v1/projects/{project_id}/anomalies/{anomaly_id}/verdict</code></td>
+<td>Say whether a detection was right. <code>null</code> withdraws the verdict.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/anomalies/{anomaly_id}</code></td>
+<td>Anomaly</td>
+</tr>
+</tbody></table></div>
+<h3>System</h3>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/pipeline</code></td>
+<td>Pipeline Status</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/health/live</code></td>
+<td>Live</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/health/ready</code></td>
+<td>Ready</td>
+</tr>
+</tbody></table></div>
+<h3>Incidents</h3>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/incidents</code></td>
+<td>List Incidents</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/projects/{project_id}/incidents</code></td>
+<td>Open Incident</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/incidents/{incident_id}</code></td>
+<td>Get Incident</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/api/v1/projects/{project_id}/incidents/{incident_id}</code></td>
+<td>Update Incident</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/incidents/{incident_id}/events</code></td>
+<td>List Events</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/projects/{project_id}/incidents/{incident_id}/events</code></td>
+<td>Add Note</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/incidents/{incident_id}/similar</code></td>
+<td>Similar</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/projects/{project_id}/incidents/{incident_id}/memory</code></td>
+<td>Save the cause a person confirmed. Later investigations can retrieve it.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/memories</code></td>
+<td>Resolved incidents with a confirmed cause. <code>q</code> orders them by similarity to a description.</td>
+</tr>
+</tbody></table></div>
+<h3>Investigations</h3>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/projects/{project_id}/incidents/{incident_id}/investigations</code></td>
+<td>Start Investigation</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/investigations</code></td>
+<td>List Investigations</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/projects/{project_id}/investigations/{investigation_id}</code></td>
+<td>Get Investigation</td>
+</tr>
+</tbody></table></div>
+<h3>Ingestion</h3>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/ingest/logs</code></td>
+<td>Store structured logs. Valid items are kept even when others are rejected.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/ingest/metrics</code></td>
+<td>Store 10-second windows of request counts, latency histograms and resource usage.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/ingest/heartbeats</code></td>
+<td>Send every 15 seconds. Also declares which services this one depends on.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/ingest/deployments</code></td>
+<td>Record a release, so an investigation can relate it to a failure.</td>
+</tr>
+</tbody></table></div>
+<h3>Live updates</h3>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/projects/{project_id}/live-ticket</code></td>
+<td>Browsers cannot send headers on a WebSocket. A single-use ticket keeps the access token out of the URL and out of access logs.</td>
+</tr>
+</tbody></table></div>
+<h3>WebSocket</h3>
+<p>Exchange a token for a ticket at <code>live-ticket</code>, then connect to <code>/api/v1/live?ticket=...</code> within 30 seconds. Messages only say what changed, for example <code>{&quot;topic&quot;: &quot;incidents&quot;}</code>.</p>
+</article></div></main><footer class="border-t border-line"><div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><p class="inline-flex items-center gap-2 font-display text-lg font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</p><p class="mt-3 max-w-72 text-[15px] text-soft">Independently developed and released under the MIT licence.</p><p class="mt-4 font-mono text-[13px] text-soft">Version <!-- -->0.1.0<!-- -->, early release</p></div><nav aria-label="Project"><p class="mb-3 text-[15px] font-medium">Project</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-block py-1 transition-colors hover:text-ink">Source code</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/releases" class="inline-block py-1 transition-colors hover:text-ink">Releases</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS#roadmap" class="inline-block py-1 transition-colors hover:text-ink">Roadmap</a></li></ul></nav><nav aria-label="Learn"><p class="mb-3 text-[15px] font-medium">Learn</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="../docs/quick-start.html" class="inline-block py-1 transition-colors hover:text-ink">Quick start</a></li><li><a href="../docs/ai-pipeline.html" class="inline-block py-1 transition-colors hover:text-ink">AI pipeline</a></li><li><a href="../docs/ml-methodology.html" class="inline-block py-1 transition-colors hover:text-ink">Detection method</a></li><li><a href="../docs/security.html" class="inline-block py-1 transition-colors hover:text-ink">Security</a></li></ul></nav><nav aria-label="Community"><p class="mb-3 text-[15px] font-medium">Community</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS/issues" class="inline-block py-1 transition-colors hover:text-ink">Issues</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/discussions" class="inline-block py-1 transition-colors hover:text-ink">Discussions</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/blob/main/CONTRIBUTING.md" class="inline-block py-1 transition-colors hover:text-ink">Contributing</a></li></ul></nav></div></footer></div>
+    <script type="application/json" id="page-data">{"doc":{"slug":"api","title":"API","html":"\u003ch1>API\u003c/h1>\n\u003cp>Generated from the application by \u003ccode>python scripts/generate_api_docs.py\u003c/code>. The complete schema is in\n\u003ca href=\"https://github.com/Shyamgit11/TRACELENS/blob/main/docs/api/openapi.json\">openapi.json\u003c/a>. A development server also shows it at \u003ccode>/api/docs\u003c/code>.\u003c/p>\n\u003ch2>Access\u003c/h2>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Routes\u003c/th>\n\u003cth>Send\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>/ingest/...\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>X-API-Key: tl_...\u003c/code>, created in Settings. It cannot read anything.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>Everything else\u003c/td>\n\u003ctd>\u003ccode>Authorization: Bearer ...\u003c/code>, from \u003ccode>/auth/login\u003c/code>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch2>Send logs\u003c/h2>\n\u003cpre>\u003ccode class=\"language-bash\">curl http://localhost:8080/api/v1/ingest/logs \\\n  -H &quot;X-API-Key: $TRACELENS_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \\\n  -d &#39;{\n    &quot;batch_id&quot;: &quot;&#39;&quot;$(uuidgen)&quot;&#39;&quot;,\n    &quot;service&quot;: &quot;payments&quot;,\n    &quot;environment&quot;: &quot;production&quot;,\n    &quot;items&quot;: [{\n      &quot;ts&quot;: &quot;&#39;&quot;$(date -u +%Y-%m-%dT%H:%M:%SZ)&quot;&#39;&quot;,\n      &quot;level&quot;: &quot;ERROR&quot;,\n      &quot;message&quot;: &quot;Charge failed for order 4412&quot;,\n      &quot;attributes&quot;: {&quot;order_id&quot;: 4412}\n    }]\n  }&#39;\n\u003c/code>\u003c/pre>\n\u003cpre>\u003ccode class=\"language-json\">{&quot;accepted&quot;: 1, &quot;rejected&quot;: [], &quot;duplicate&quot;: false}\n\u003c/code>\u003c/pre>\n\u003cp>Valid items are stored even when others are rejected. \u003ccode>rejected\u003c/code> holds the position and reason of\neach. Sending the same \u003ccode>batch_id\u003c/code> again returns \u003ccode>&quot;duplicate&quot;: true\u003c/code> and stores nothing.\u003c/p>\n\u003ch2>Send metrics\u003c/h2>\n\u003cp>One item is a 10-second window for one endpoint. \u003ccode>latency_histogram\u003c/code> counts requests per bucket, with\nupper bounds of 5, 10, 25, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000 and\n10000 ms, plus one last bucket for anything slower. An item without \u003ccode>endpoint\u003c/code> carries \u003ccode>cpu_pct\u003c/code> and\n\u003ccode>memory_pct\u003c/code>.\u003c/p>\n\u003ch2>Read\u003c/h2>\n\u003cpre>\u003ccode class=\"language-bash\">curl &quot;http://localhost:8080/api/v1/projects/$PROJECT/logs?level=ERROR&amp;q=charge+failed&quot; \\\n  -H &quot;Authorization: Bearer $TOKEN&quot;\n\u003c/code>\u003c/pre>\n\u003cp>Lists that cover a time range accept \u003ccode>from\u003c/code> and \u003ccode>to\u003c/code> (ISO 8601 with a time zone), \u003ccode>service_id\u003c/code> and\n\u003ccode>environment\u003c/code>. The default is the last 30 minutes. For logs, pass \u003ccode>next_cursor\u003c/code> back as \u003ccode>cursor\u003c/code>.\u003c/p>\n\u003ch2>Errors\u003c/h2>\n\u003cp>Every error has the same shape:\u003c/p>\n\u003cpre>\u003ccode class=\"language-json\">{&quot;error&quot;: {&quot;code&quot;: &quot;conflict&quot;, &quot;message&quot;: &quot;Someone else changed this incident...&quot;, &quot;request_id&quot;: &quot;...&quot;}}\n\u003c/code>\u003c/pre>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Status\u003c/th>\n\u003cth>Meaning\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>400, 422\u003c/td>\n\u003ctd>The request is not valid\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>401\u003c/td>\n\u003ctd>Sign in again, or check the API key\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>403\u003c/td>\n\u003ctd>Your role is too low\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>404\u003c/td>\n\u003ctd>It does not exist, or it is in a project you cannot see\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>409\u003c/td>\n\u003ctd>Someone else changed it first, or it already exists\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>413\u003c/td>\n\u003ctd>More than 2 MB or 1000 items\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>429\u003c/td>\n\u003ctd>Too many requests. Wait for \u003ccode>Retry-After\u003c/code> seconds.\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch2>Endpoints\u003c/h2>\n\u003cp>\u003ccode>{project_id}\u003c/code> routes need membership of that project.\u003c/p>\n\u003ch3>Authentication\u003c/h3>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Method\u003c/th>\n\u003cth>Path\u003c/th>\n\u003cth>Purpose\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/auth/register\u003c/code>\u003c/td>\n\u003ctd>Register\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/auth/login\u003c/code>\u003c/td>\n\u003ctd>Login\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/auth/refresh\u003c/code>\u003c/td>\n\u003ctd>Refresh\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/auth/logout\u003c/code>\u003c/td>\n\u003ctd>Logout\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/auth/me\u003c/code>\u003c/td>\n\u003ctd>Me\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/auth/sessions\u003c/code>\u003c/td>\n\u003ctd>Every browser that is signed in to your account.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>DELETE\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/auth/sessions/{session_id}\u003c/code>\u003c/td>\n\u003ctd>End Session\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>Projects\u003c/h3>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Method\u003c/th>\n\u003cth>Path\u003c/th>\n\u003cth>Purpose\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects\u003c/code>\u003c/td>\n\u003ctd>List Projects\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects\u003c/code>\u003c/td>\n\u003ctd>Create Project\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/members\u003c/code>\u003c/td>\n\u003ctd>List Members\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/members\u003c/code>\u003c/td>\n\u003ctd>Add Member\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>PATCH\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/members/{user_id}\u003c/code>\u003c/td>\n\u003ctd>Change Role\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>DELETE\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/members/{user_id}\u003c/code>\u003c/td>\n\u003ctd>Remove Member\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/api-keys\u003c/code>\u003c/td>\n\u003ctd>List Keys\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/api-keys\u003c/code>\u003c/td>\n\u003ctd>Create Key\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/api-keys/{key_id}/rotate\u003c/code>\u003c/td>\n\u003ctd>Create a replacement. The old key keeps working for 24 hours.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>DELETE\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/api-keys/{key_id}\u003c/code>\u003c/td>\n\u003ctd>Revoke Key\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/audit\u003c/code>\u003c/td>\n\u003ctd>Changes to members and API keys, newest first.\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>Telemetry\u003c/h3>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Method\u003c/th>\n\u003cth>Path\u003c/th>\n\u003cth>Purpose\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/services\u003c/code>\u003c/td>\n\u003ctd>Services\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/services/topology\u003c/code>\u003c/td>\n\u003ctd>Topology\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/logs\u003c/code>\u003c/td>\n\u003ctd>Newest first. Pass \u003ccode>next_cursor\u003c/code> back as \u003ccode>cursor\u003c/code> for the next page.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/log-groups\u003c/code>\u003c/td>\n\u003ctd>Log Groups\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/metrics/overview\u003c/code>\u003c/td>\n\u003ctd>Overview\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/metrics/series\u003c/code>\u003c/td>\n\u003ctd>Series\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/metrics/heatmap\u003c/code>\u003c/td>\n\u003ctd>Heatmap\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/metrics/endpoints\u003c/code>\u003c/td>\n\u003ctd>Endpoints\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/events\u003c/code>\u003c/td>\n\u003ctd>Events\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/anomalies\u003c/code>\u003c/td>\n\u003ctd>Anomalies\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/anomalies/quality\u003c/code>\u003c/td>\n\u003ctd>How often people agreed with confirmed detections, per method.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>PUT\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/anomalies/{anomaly_id}/verdict\u003c/code>\u003c/td>\n\u003ctd>Say whether a detection was right. \u003ccode>null\u003c/code> withdraws the verdict.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/anomalies/{anomaly_id}\u003c/code>\u003c/td>\n\u003ctd>Anomaly\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>System\u003c/h3>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Method\u003c/th>\n\u003cth>Path\u003c/th>\n\u003cth>Purpose\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/pipeline\u003c/code>\u003c/td>\n\u003ctd>Pipeline Status\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/health/live\u003c/code>\u003c/td>\n\u003ctd>Live\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/health/ready\u003c/code>\u003c/td>\n\u003ctd>Ready\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>Incidents\u003c/h3>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Method\u003c/th>\n\u003cth>Path\u003c/th>\n\u003cth>Purpose\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/incidents\u003c/code>\u003c/td>\n\u003ctd>List Incidents\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/incidents\u003c/code>\u003c/td>\n\u003ctd>Open Incident\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/incidents/{incident_id}\u003c/code>\u003c/td>\n\u003ctd>Get Incident\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>PATCH\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/incidents/{incident_id}\u003c/code>\u003c/td>\n\u003ctd>Update Incident\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/incidents/{incident_id}/events\u003c/code>\u003c/td>\n\u003ctd>List Events\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/incidents/{incident_id}/events\u003c/code>\u003c/td>\n\u003ctd>Add Note\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/incidents/{incident_id}/similar\u003c/code>\u003c/td>\n\u003ctd>Similar\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/incidents/{incident_id}/memory\u003c/code>\u003c/td>\n\u003ctd>Save the cause a person confirmed. Later investigations can retrieve it.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/memories\u003c/code>\u003c/td>\n\u003ctd>Resolved incidents with a confirmed cause. \u003ccode>q\u003c/code> orders them by similarity to a description.\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>Investigations\u003c/h3>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Method\u003c/th>\n\u003cth>Path\u003c/th>\n\u003cth>Purpose\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/incidents/{incident_id}/investigations\u003c/code>\u003c/td>\n\u003ctd>Start Investigation\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/investigations\u003c/code>\u003c/td>\n\u003ctd>List Investigations\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>GET\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/investigations/{investigation_id}\u003c/code>\u003c/td>\n\u003ctd>Get Investigation\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>Ingestion\u003c/h3>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Method\u003c/th>\n\u003cth>Path\u003c/th>\n\u003cth>Purpose\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/ingest/logs\u003c/code>\u003c/td>\n\u003ctd>Store structured logs. Valid items are kept even when others are rejected.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/ingest/metrics\u003c/code>\u003c/td>\n\u003ctd>Store 10-second windows of request counts, latency histograms and resource usage.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/ingest/heartbeats\u003c/code>\u003c/td>\n\u003ctd>Send every 15 seconds. Also declares which services this one depends on.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/ingest/deployments\u003c/code>\u003c/td>\n\u003ctd>Record a release, so an investigation can relate it to a failure.\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>Live updates\u003c/h3>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Method\u003c/th>\n\u003cth>Path\u003c/th>\n\u003cth>Purpose\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>POST\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>/api/v1/projects/{project_id}/live-ticket\u003c/code>\u003c/td>\n\u003ctd>Browsers cannot send headers on a WebSocket. A single-use ticket keeps the access token out of the URL and out of access logs.\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>WebSocket\u003c/h3>\n\u003cp>Exchange a token for a ticket at \u003ccode>live-ticket\u003c/code>, then connect to \u003ccode>/api/v1/live?ticket=...\u003c/code> within 30 seconds. Messages only say what changed, for example \u003ccode>{&quot;topic&quot;: &quot;incidents&quot;}\u003c/code>.\u003c/p>\n"},"docs":[{"slug":"quick-start","title":"Quick start"},{"slug":"sdk","title":"Python SDK"},{"slug":"api","title":"API"},{"slug":"architecture-document","title":"System architecture"},{"slug":"database","title":"Database"},{"slug":"ai-pipeline","title":"AI pipeline"},{"slug":"ml-methodology","title":"Detection method"},{"slug":"security","title":"Security"},{"slug":"reliability","title":"Delivery and recovery"},{"slug":"deployment","title":"Deployment"},{"slug":"production-readiness","title":"Production readiness"}]}</script>
+  </body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07090d" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>AI root cause analysis with checked citations | TraceLens</title>
+    <meta name="description" content="How TraceLens gathers evidence, asks an AI model for a probable cause, and rejects answers that cite evidence that does not exist." />
+    <meta property="og:title" content="AI root cause analysis with checked citations | TraceLens" />
+    <meta property="og:description" content="How TraceLens gathers evidence, asks an AI model for a probable cause, and rejects answers that cite evidence that does not exist." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://Shyamgit11.github.io/TRACELENS/docs/ai-pipeline.html" />
+    <meta property="og:url" content="https://Shyamgit11.github.io/TRACELENS/docs/ai-pipeline.html" />
+    <meta property="og:image" content="https://Shyamgit11.github.io/TRACELENS/media/card.png" />
+    <meta property="og:site_name" content="TraceLens" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AI root cause analysis with checked citations","description":"How TraceLens gathers evidence, asks an AI model for a probable cause, and rejects answers that cite evidence that does not exist.","url":"https://Shyamgit11.github.io/TRACELENS/docs/ai-pipeline.html","isPartOf":{"@type":"WebSite","name":"TraceLens","url":"https://Shyamgit11.github.io/TRACELENS/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TraceLens","item":"https://Shyamgit11.github.io/TRACELENS/"},{"@type":"ListItem","position":2,"name":"AI root cause analysis with checked citations","item":"https://Shyamgit11.github.io/TRACELENS/docs/ai-pipeline.html"}]}]}</script>
+    <script type="module" crossorigin src="../assets/index-D9YcpNj9.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-phwWM7Yg.css">
+  </head>
+  <body>
+    <div id="root" data-page="doc"><a href="#main" class="sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:text-page">Skip to content</a><header class="sticky top-0 z-40 border-b border-line/70 bg-page/85 backdrop-blur-md"><div class="wrap flex h-16 items-center justify-between"><a href="../index.html" class="inline-flex items-center gap-2 font-display text-[17px] font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</a><nav aria-label="Main" class="hidden items-center gap-8 text-[15px] text-soft md:flex"><a href="../index.html#product" class="transition-colors hover:text-ink">Product</a><a href="../architecture.html" class="transition-colors hover:text-ink">Architecture</a><a href="../docs/quick-start.html" class="transition-colors hover:text-ink">Documentation</a><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-flex items-center gap-2 text-ink transition-colors hover:text-link"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49C3.8 14.2 3.33 12.66 3.33 12.66c-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.88.5-1.08-1.77-.2-3.63-.89-3.63-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.74-3.65 3.94.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"></path></svg>GitHub</a></nav><button type="button" class="-mr-2.5 grid size-11 place-items-center md:hidden" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></header><main id="main"><div class="wrap grid gap-10 py-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 lg:py-16"><nav aria-label="Documentation" class="lg:sticky lg:top-24 lg:self-start"><ul class="flex flex-wrap gap-x-5 gap-y-1 text-[15px] lg:block lg:space-y-1"><li><a href="quick-start.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Quick start</a></li><li><a href="sdk.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Python SDK</a></li><li><a href="api.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">API</a></li><li><a href="architecture-document.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">System architecture</a></li><li><a href="database.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Database</a></li><li><a href="ai-pipeline.html" aria-current="page" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">AI pipeline</a></li><li><a href="ml-methodology.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Detection method</a></li><li><a href="security.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Security</a></li><li><a href="reliability.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Delivery and recovery</a></li><li><a href="deployment.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Deployment</a></li><li><a href="production-readiness.html" class="inline-block py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-ink">Production readiness</a></li></ul></nav><article class="prose min-w-0"><h1>AI pipeline</h1>
+<p>The language model explains incidents that the detector, or a person, has already opened. It never decides whether something is wrong, and it cannot change anything.</p>
+<h2>Steps</h2>
+<ol>
+<li><strong>Collect.</strong> Anomalies, metrics of connected services that stayed normal, up to 12 error groups, deployments from the last two hours, dependencies, and up to three similar past incidents. Each item gets an ID such as <code>L2</code> or <code>M4</code>.</li>
+<li><strong>Redact.</strong> A second pass over data that was already redacted at ingestion.</li>
+<li><strong>Trim.</strong> The least useful items are dropped until the evidence fits 40,000 characters. The number dropped is shown.</li>
+<li><strong>Ask.</strong> The provider must return JSON that matches the <code>Hypothesis</code> schema.</li>
+<li><strong>Check.</strong> See below. One retry is allowed, with the list of problems.</li>
+<li><strong>Store.</strong> Evidence, answer, model, prompt version and tokens are kept together.</li>
+</ol>
+<h2>What code checks</h2>
+<ul>
+<li>The answer matches the Pydantic schema, with no extra fields</li>
+<li>Every claim cites at least one ID, and every ID exists in the evidence</li>
+<li>Past cases are cited only by history IDs</li>
+<li>Named services belong to this system</li>
+<li>&quot;Insufficient evidence&quot; comes without a cause and says what is missing</li>
+<li>Confidence is lowered when evidence is thin: high needs two abnormal metrics and an error log</li>
+</ul>
+<p><strong>What this does not prove.</strong> A real citation can still support a wrong conclusion. That is why the interface says &quot;hypothesis&quot; and puts the evidence beside the claim.</p>
+<h2>Without an answer</h2>
+<p>If no provider is configured, the provider fails, the daily limit is reached or two answers are rejected, the incident gets an evidence report. It is computed from the same evidence: the order of events, the deepest affected service, new errors and services that stayed normal. It names no cause, and the interface says that no AI was used and why.</p>
+<h2>Prompt injection</h2>
+<p>Anyone who can cause a log line can write instructions into it. The defences:</p>
+<ul>
+<li>Evidence is passed as data inside a tag that log text cannot close, and the prompt says never to follow it</li>
+<li>The model has no tools and no write access</li>
+<li>Output is checked and then displayed as plain text</li>
+<li>Only causes confirmed by a person enter memory, so a manipulated answer cannot influence later ones</li>
+</ul>
+<p>An attacker could still mislead the text of a hypothesis. Treat unexpected instructions inside logs as a finding.</p>
+<h2>Incident memory</h2>
+<p>When an incident is resolved, an engineer can record the confirmed cause and fix. The symptoms are embedded locally. Retrieval scores 70% text similarity, 15% shared services and 15% shared metrics, and drops anything under 0.45.</p>
+<p>Two embedders are available:</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Embedder</th>
+<th>Same wording, found first</th>
+<th>Other words, found first</th>
+<th>Other words, in the top 3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>hashing</code> (default)</td>
+<td>10 of 10</td>
+<td>1 of 10</td>
+<td>5 of 10</td>
+</tr>
+<tr>
+<td><code>fastembed</code> (bge-small-en-v1.5)</td>
+<td>Not measured yet</td>
+<td>Not measured yet</td>
+<td>Not measured yet</td>
+</tr>
+</tbody></table></div>
+<p>The default needs no download, and works because a repeated failure usually repeats its log messages. <strong>It matches vocabulary, not meaning.</strong> For semantic search, install the <code>embeddings</code> extra and set <code>TRACELENS_EMBEDDING_PROVIDER=fastembed</code>. Existing memories must then be saved again. Reproduce the numbers with <code>python evaluation/retrieval.py</code>. The test set is small and hand-written.</p>
+<h2>Providers</h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>TRACELENS_LLM_PROVIDER</code></th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>none</code></td>
+<td>The default. Evidence reports only.</td>
+</tr>
+<tr>
+<td><code>anthropic</code></td>
+<td>Uses structured outputs. Set <code>TRACELENS_LLM_API_KEY</code>.</td>
+</tr>
+<tr>
+<td><code>openai_compatible</code></td>
+<td>Any server with <code>/chat/completions</code>, including local ones. Set <code>TRACELENS_LLM_BASE_URL</code>.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Status:</strong> both providers are covered by tests against simulated responses. Version 0.1.0 has not been run against a live model yet, so answer quality is unmeasured.</p>
+</article></div></main><footer class="border-t border-line"><div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><p class="inline-flex items-center gap-2 font-display text-lg font-medium"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="#4d9eff" stroke-width="1.3" stroke-dasharray="13.6 2.73" transform="rotate(-37 12 12)"></circle><path d="M4.6 13h3.6l1.9-5.6 3 10 2-4.4h4.3" stroke="#55e5ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>TraceLens</p><p class="mt-3 max-w-72 text-[15px] text-soft">Independently developed and released under the MIT licence.</p><p class="mt-4 font-mono text-[13px] text-soft">Version <!-- -->0.1.0<!-- -->, early release</p></div><nav aria-label="Project"><p class="mb-3 text-[15px] font-medium">Project</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS" class="inline-block py-1 transition-colors hover:text-ink">Source code</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/releases" class="inline-block py-1 transition-colors hover:text-ink">Releases</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS#roadmap" class="inline-block py-1 transition-colors hover:text-ink">Roadmap</a></li></ul></nav><nav aria-label="Learn"><p class="mb-3 text-[15px] font-medium">Learn</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="../docs/quick-start.html" class="inline-block py-1 transition-colors hover:text-ink">Quick start</a></li><li><a href="../docs/ai-pipeline.html" class="inline-block py-1 transition-colors hover:text-ink">AI pipeline</a></li><li><a href="../docs/ml-methodology.html" class="inline-block py-1 transition-colors hover:text-ink">Detection method</a></li><li><a href="../docs/security.html" class="inline-block py-1 transition-colors hover:text-ink">Security</a></li></ul></nav><nav aria-label="Community"><p class="mb-3 text-[15px] font-medium">Community</p><ul class="space-y-1 text-[15px] text-soft"><li><a href="https://github.com/Shyamgit11/TRACELENS/issues" class="inline-block py-1 transition-colors hover:text-ink">Issues</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/discussions" class="inline-block py-1 transition-colors hover:text-ink">Discussions</a></li><li><a href="https://github.com/Shyamgit11/TRACELENS/blob/main/CONTRIBUTING.md" class="inline-block py-1 transition-colors hover:text-ink">Contributing</a></li></ul></nav></div></footer></div>
+    <script type="application/json" id="page-data">{"doc":{"slug":"ai-pipeline","title":"AI pipeline","html":"\u003ch1>AI pipeline\u003c/h1>\n\u003cp>The language model explains incidents that the detector, or a person, has already opened. It never decides whether something is wrong, and it cannot change anything.\u003c/p>\n\u003ch2>Steps\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>Collect.\u003c/strong> Anomalies, metrics of connected services that stayed normal, up to 12 error groups, deployments from the last two hours, dependencies, and up to three similar past incidents. Each item gets an ID such as \u003ccode>L2\u003c/code> or \u003ccode>M4\u003c/code>.\u003c/li>\n\u003cli>\u003cstrong>Redact.\u003c/strong> A second pass over data that was already redacted at ingestion.\u003c/li>\n\u003cli>\u003cstrong>Trim.\u003c/strong> The least useful items are dropped until the evidence fits 40,000 characters. The number dropped is shown.\u003c/li>\n\u003cli>\u003cstrong>Ask.\u003c/strong> The provider must return JSON that matches the \u003ccode>Hypothesis\u003c/code> schema.\u003c/li>\n\u003cli>\u003cstrong>Check.\u003c/strong> See below. One retry is allowed, with the list of problems.\u003c/li>\n\u003cli>\u003cstrong>Store.\u003c/strong> Evidence, answer, model, prompt version and tokens are kept together.\u003c/li>\n\u003c/ol>\n\u003ch2>What code checks\u003c/h2>\n\u003cul>\n\u003cli>The answer matches the Pydantic schema, with no extra fields\u003c/li>\n\u003cli>Every claim cites at least one ID, and every ID exists in the evidence\u003c/li>\n\u003cli>Past cases are cited only by history IDs\u003c/li>\n\u003cli>Named services belong to this system\u003c/li>\n\u003cli>&quot;Insufficient evidence&quot; comes without a cause and says what is missing\u003c/li>\n\u003cli>Confidence is lowered when evidence is thin: high needs two abnormal metrics and an error log\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>What this does not prove.\u003c/strong> A real citation can still support a wrong conclusion. That is why the interface says &quot;hypothesis&quot; and puts the evidence beside the claim.\u003c/p>\n\u003ch2>Without an answer\u003c/h2>\n\u003cp>If no provider is configured, the provider fails, the daily limit is reached or two answers are rejected, the incident gets an evidence report. It is computed from the same evidence: the order of events, the deepest affected service, new errors and services that stayed normal. It names no cause, and the interface says that no AI was used and why.\u003c/p>\n\u003ch2>Prompt injection\u003c/h2>\n\u003cp>Anyone who can cause a log line can write instructions into it. The defences:\u003c/p>\n\u003cul>\n\u003cli>Evidence is passed as data inside a tag that log text cannot close, and the prompt says never to follow it\u003c/li>\n\u003cli>The model has no tools and no write access\u003c/li>\n\u003cli>Output is checked and then displayed as plain text\u003c/li>\n\u003cli>Only causes confirmed by a person enter memory, so a manipulated answer cannot influence later ones\u003c/li>\n\u003c/ul>\n\u003cp>An attacker could still mislead the text of a hypothesis. Treat unexpected instructions inside logs as a finding.\u003c/p>\n\u003ch2>Incident memory\u003c/h2>\n\u003cp>When an incident is resolved, an engineer can record the confirmed cause and fix. The symptoms are embedded locally. Retrieval scores 70% text similarity, 15% shared services and 15% shared metrics, and drops anything under 0.45.\u003c/p>\n\u003cp>Two embedders are available:\u003c/p>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Embedder\u003c/th>\n\u003cth>Same wording, found first\u003c/th>\n\u003cth>Other words, found first\u003c/th>\n\u003cth>Other words, in the top 3\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>hashing\u003c/code> (default)\u003c/td>\n\u003ctd>10 of 10\u003c/td>\n\u003ctd>1 of 10\u003c/td>\n\u003ctd>5 of 10\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>fastembed\u003c/code> (bge-small-en-v1.5)\u003c/td>\n\u003ctd>Not measured yet\u003c/td>\n\u003ctd>Not measured yet\u003c/td>\n\u003ctd>Not measured yet\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>The default needs no download, and works because a repeated failure usually repeats its log messages. \u003cstrong>It matches vocabulary, not meaning.\u003c/strong> For semantic search, install the \u003ccode>embeddings\u003c/code> extra and set \u003ccode>TRACELENS_EMBEDDING_PROVIDER=fastembed\u003c/code>. Existing memories must then be saved again. Reproduce the numbers with \u003ccode>python evaluation/retrieval.py\u003c/code>. The test set is small and hand-written.\u003c/p>\n\u003ch2>Providers\u003c/h2>\n\u003cdiv class=\"table\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>\u003ccode>TRACELENS_LLM_PROVIDER\u003c/code>\u003c/th>\n\u003cth>Notes\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\u003ctr>\n\u003ctd>\u003ccode>none\u003c/code>\u003c/td>\n\u003ctd>The default. Evidence reports only.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>anthropic\u003c/code>\u003c/td>\n\u003ctd>Uses structured outputs. Set \u003ccode>TRACELENS_LLM_API_KEY\u003c/code>.\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>openai_compatible\u003c/code>\u003c/td>\n\u003ctd>Any server with \u003ccode>/chat/completions\u003c/code>, including local ones. Set \u003ccode>TRACELENS_LLM_BASE_URL\u003c/code>.\u003c/td>\n\u003c/tr>\n\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>\u003cstrong>Status:\u003c/strong> both providers are covered by tests against simulated responses. Version 0.1.0 has not been run against a live model yet, so answer quality is unmeasured.\u003c/p>\n"},"docs":[{"slug":"quick-start","title":"Quick start"},{"slug":"sdk","title":"Python SDK"},{"slug":"api","title":"API"},{"slug":"architecture-document","title":"System architecture"},{"slug":"database","title":"Database"},{"slug":"ai-pipeline","title":"AI pipeline"},{"slug":"ml-methodology","title":"Detection method"},{"slug":"security","title":"Security"},{"slug":"reliability","title":"Delivery and recovery"},{"slug":"deployment","title":"Deployment"},{"slug":"production-readiness","title":"Production readiness"}]}</script>
+  </body>
+</html>

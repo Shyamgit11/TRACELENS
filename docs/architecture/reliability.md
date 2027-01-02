@@ -24,7 +24,7 @@ On a development machine, January 2027:
 | --- | --- |
 | Redis stopped for about a minute | Telemetry kept arriving at its normal rate. `/health/ready` returned 503 and `/health/live` 200. Detection paused, and continued by itself. |
 | Worker killed and its message deleted from Redis | The run was sent again after about three minutes and finished. It was counted as one redelivery. |
-| Backup restored into an empty database | Row counts matched and migrations agreed |
+| Backup restored into an empty database, and over existing data | Row counts matched and migrations agreed. CI repeats the second case with Docker. |
 | Damaged backup restored | Refused. The existing data stayed. |
 
 `tests/backend/test_operations.py` repeats the recovery rules on every change.

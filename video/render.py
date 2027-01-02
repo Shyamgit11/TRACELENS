@@ -31,16 +31,23 @@ SHOTS = {
     "fail": (FAILURE, (0.6, 0.5, 1.0), (0.6, 0.5, 1.1), 0.62),
     "detect": (FAILURE, (0.5, 0.5, 1.0), (0.5, 0.5, 1.06), 0.5),
     "gather": (FAILURE, (0.0, 0.0, 1.0), (0.35, 0.25, 1.25), 0.3),
-    "source": (FAILURE, (0.7, 0.4, 1.12), (0.85, 0.4, 1.3), 1.0),
+    "source": (FAILURE, (0.7, 0.4, 1.12), (0.85, 0.4, 1.3), 0.45),
     "ai": (
         "Shown here: the evidence report, with no AI model connected.",
         (0.5, 0.4, 1.0),
         (0.5, 0.35, 1.1),
         0.45,
     ),
-    "memory": ("Sample data", (0.2, 0.1, 1.05), (0.25, 0.1, 1.2), 0.15),
-    "open": ("", (0.4, 0.2, 1.0), (0.4, 0.25, 1.12), 0.25),
+    "memory": ("Sample data", (0.2, 0.1, 1.05), (0.25, 0.1, 1.2), 0.08),
+    "open": ("", (0.4, 0.2, 1.0), (0.4, 0.25, 1.12), 0.37),
     "end": ("", (0.55, 0.5, 1.15), (0.55, 0.5, 1.3), 0.62),
+}
+# The tall version shows a narrow part of the picture, so these shots stand almost still in it.
+TALL_ZOOM = {
+    "source": (1.0, 1.03),
+    "memory": (1.0, 1.05),
+    "open": (1.0, 1.0),
+    "gather": (1.0, 1.08),
 }
 
 
@@ -150,6 +157,9 @@ def build(segment: dict, tall: bool, out: Path) -> Path:
     k = f"(1-cos(PI*min(1,n/{frames})))/2"
     mix = [f"({a[i]}+({b[i]}-{a[i]})*{k})" for i in range(3)]
     if tall:
+        if name in TALL_ZOOM:
+            first, last = TALL_ZOOM[name]
+            mix[2] = f"({first}+{last - first}*{k})"
         # A window in the middle of the frame, cut from the part of the picture that matters.
         view = f"scale=w='2*trunc(1920*{mix[2]}/2)':h=-2:eval=frame,crop=1080:1060:'(iw-1080)*{crop}':'(ih-1060)*{mix[1]}'"
         view += ",pad=1080:1920:0:220:0x07090d"

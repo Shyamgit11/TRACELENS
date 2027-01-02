@@ -117,6 +117,22 @@ test('from a new account to a recorded cause', async ({ page, request }) => {
     await expect(page.getByText('The database ran out of connections')).toBeVisible()
   })
 
+  await test.step('no page floods the API', async () => {
+    const requests: string[] = []
+    page.on('request', (r) => r.url().includes('/api/v1/') && requests.push(r.url()))
+    for (const name of ['Command centre', 'Infrastructure', 'Live telemetry', 'Incidents', 'AI investigator', 'Performance', 'Historical intelligence', 'Settings']) {
+      await page.getByRole('link', { name, exact: false }).first().click()
+      await page.waitForTimeout(3_000)
+      expect(requests.length, `requests on ${name}`).toBeLessThan(40)
+      requests.length = 0
+    }
+    await page.getByRole('link', { name: 'Incidents' }).first().click()
+    await page.getByRole('link', { name: /High error rate/ }).first().click()
+    requests.length = 0
+    await page.waitForTimeout(8_000)
+    expect(requests.length, 'requests on an open incident').toBeLessThan(40)
+  })
+
   await test.step('the keyboard reaches everything', async () => {
     await page.keyboard.press('Control+k')
     await page.keyboard.type('infra')

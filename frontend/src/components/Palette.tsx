@@ -27,7 +27,7 @@ export function Palette({ onClose, services }: { onClose: () => void; services: 
   const [text, setText] = useState('')
   const [at, setAt] = useState(0)
   const incidents = useProject<Incident[]>('incidents', 'incidents')
-  useEffect(() => ref.current?.showModal(), [])
+  useEffect(() => void ref.current?.showModal(), [])
 
   const entries = useMemo<Entry[]>(() => {
     const go = (path: string) => () => void navigate(path)
@@ -45,7 +45,7 @@ export function Palette({ onClose, services }: { onClose: () => void; services: 
       { id: 'search', label: `Search logs for “${q}”`, hint: 'Telemetry', icon: FileSearch, run: go(keep('/telemetry', { q })) },
     ]
   }, [text, services, incidents.data, navigate, keep])
-  useEffect(() => list.current?.children[at]?.scrollIntoView({ block: 'nearest' }), [at])
+  useEffect(() => void list.current?.children[at]?.scrollIntoView({ block: 'nearest' }), [at])
 
   const choose = (e: Entry | undefined) => {
     if (!e) return

@@ -38,11 +38,19 @@ function Detail({ incident: i }: { incident: IncidentDetail }) {
   useEffect(() => setRunId(null), [latest])
   const shown = runId ?? latest
   const running = runs.data?.some((r) => r.status === 'queued' || r.status === 'running')
-  const from = new Date(Date.parse(i.detected_at) - 10 * 60_000).toISOString()
-  const to = new Date(Math.min(Date.now(), Date.parse(i.last_activity_at) + 5 * 60_000)).toISOString()
+  // Fixed until the incident itself changes. A time that moved with every render would be a new
+  // query every time.
+  const { from, to, near } = useMemo(
+    () => ({
+      from: new Date(Date.parse(i.detected_at) - 10 * 60_000).toISOString(),
+      near: new Date(Date.parse(i.detected_at) - 60_000).toISOString(),
+      to: new Date(Math.min(Date.now(), Date.parse(i.last_activity_at) + 5 * 60_000)).toISOString(),
+    }),
+    [i.detected_at, i.last_activity_at],
+  )
   const window = `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
   const order = useMemo(() => detectionOrder(i), [i])
-  const topology = useProject<Topology>('incident-topology', 'services/topology', { from: new Date(Date.parse(i.detected_at) - 60_000).toISOString(), to })
+  const topology = useProject<Topology>('incident-topology', 'services/topology', { from: near, to })
   const [source, setSource] = useState<{ item: EvidenceItem; evidence: Evidence } | null>(null)
   const centre = useRef<HTMLDivElement>(null)
   const reveal = (item: EvidenceItem, evidence: Evidence) => {
